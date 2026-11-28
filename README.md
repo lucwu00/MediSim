@@ -73,7 +73,7 @@ Key design decisions:
 Preloaded respiratory station and sample rubric · PDF/TXT upload · extraction with review, edit and confirm · Lab Mode (checklist, live progress, hints, corrections, "why" questions) · Exam Mode (countdown, auto-submit, no coaching, end-of-station follow-up questions) · real-time voice patient · mentor/examiner with distinct voice · verbal examination recognition · transcript assessment · results page · text fallback (typed input over the realtime channel, or a fully text-based patient if WebRTC or the mic fails) · reconnect with context recap · saved results with deletion · disclaimers, PII warning, mic consent, no audio storage.
 
 ## 3D examination room
-Put `patient.glb` and `examiner.glb` in `frontend/public/models/`. The 3D room switches on automatically, with a 2D/3D toggle in the control bar.
+Put the model files in `frontend/public/models/`: `patient_young_male.glb`, `patient_older_male.glb`, `patient_older_female.glb`, `examiner_female.glb` (and optionally `examiner_male.glb`). The room picks the patient that fits the station: female → older woman, male aged 50+ → older man, otherwise → young man. The female examiner is used when present. The 3D room switches on automatically, with a 2D/3D toggle in the control bar.
 The models are Mixamo characters (Adobe Mixamo licence, free to use in projects) and are deliberately not committed to git. To use other characters, download an FBX "with skin" from mixamo.com, convert it to GLB, then shrink it:
 `npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 1024`.
 Mixamo models have no facial blendshapes, so there is no lip-sync or blinking. Characters move with the voice through body and head animation.

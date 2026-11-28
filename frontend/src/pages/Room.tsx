@@ -9,7 +9,7 @@ import type { VisionLive, VisionTracker } from '../media/vision'
 import { SessionRecorder, recordings } from '../media/recording'
 import { api, type Discipline, type MentorRequest, type Mode, type Station, type Turn } from '../api'
 import { RealtimeClient, type RTEvent } from '../realtime'
-import { ExamRoom, useModelsAvailable } from '../scene/ExamRoom'
+import { ExamRoom, useModels } from '../scene/ExamRoom'
 import { levels } from '../scene/levels'
 import { detectAction, ACTION_LABEL, INSTRUMENT, ART_ALIAS, type ActionEvent, type VisualAction } from '../scene/types'
 import { ErrorBox, Notice, Spinner, fmtTime } from '../components/ui'
@@ -62,7 +62,8 @@ export default function Room() {
   const [recAsk, setRecAsk] = useState(false)
   const [visionLive, setVisionLive] = useState<VisionLive | null>(null)
   const [visionFailed, setVisionFailed] = useState(false)
-  const modelsOk = useModelsAvailable()
+  const models = useModels(station?.config.patient.sex, station?.config.patient.age)
+  const modelsOk = !!models
   const [prefer3D, setPrefer3D] = useState(true)
   const use3D = !!modelsOk && prefer3D
   const [cams, setCams] = useState<MediaDeviceInfo[]>([])
@@ -632,7 +633,7 @@ export default function Room() {
       <div className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-slate-900 shadow-xl">
         <ExamRoom sex={cfg.patient.sex} patientName={`${cfg.patient.name}, ${cfg.patient.age}`} patientMood={mood ? mood[0].toUpperCase() + mood.slice(1).toLowerCase() : undefined}
           examinerRole={examinerRole} patientSpeaking={patientSpeaking} examinerSpeaking={mentorSpeaking} action={actionEv}
-          use3D={use3D} on3DFail={() => { setPrefer3D(false); setErr('3D room unavailable on this device, so showing the 2D room instead.') }}
+          use3D={use3D} models={models} on3DFail={() => { setPrefer3D(false); setErr('3D room unavailable on this device, so showing the 2D room instead.') }}
           levelRef={el => { roomEl.current = el }}>
 
           {/* top-left status */}

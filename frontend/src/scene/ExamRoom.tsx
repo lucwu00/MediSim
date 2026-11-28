@@ -11,16 +11,24 @@ class GLBoundary extends Component<{ onFail: () => void; children: ReactNode }, 
   render() { return this.state.failed ? null : this.props.children }
 }
 
-/** True when both 3D character models are present in /models (not committed to git; see README). */
-export function useModelsAvailable() {
-  const [ok, setOk] = useState<boolean | null>(null)
+export type Models = { patient: string; examiner: string }
+
+/** Picks the character models that fit the station's patient (models live in /models, not committed; see README). */
+export function useModels(sex?: 'male' | 'female', age?: number) {
+  const [m, setM] = useState<Models | null | false>(null)
   useEffect(() => {
-    const check = (n: string) => fetch(`${import.meta.env.BASE_URL}models/${n}.glb`, { method: 'HEAD' })
+    if (!sex) return
+    const base = `${import.meta.env.BASE_URL}models/`
+    const exists = (n: string) => fetch(`${base}${n}.glb`, { method: 'HEAD' })
       .then(r => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html')).catch(() => false)
+    const first = async (names: string[]) => { for (const n of names) if (await exists(n)) return `${base}${n}.glb`; return null }
+    const patientCandidates = sex === 'female' ? ['patient_older_female']
+      : (age ?? 30) >= 50 ? ['patient_older_male', 'patient_young_male', 'patient'] : ['patient_young_male', 'patient_older_male', 'patient']
     const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()
-    Promise.all([check('patient'), check('examiner')]).then(([a, b]) => setOk(gl && a && b))
-  }, [])
-  return ok
+    Promise.all([first(patientCandidates), first(['examiner_female', 'examiner_male', 'examiner'])])
+      .then(([p, e]) => setM(gl && p && e ? { patient: p, examiner: e } : false))
+  }, [sex, age])
+  return m
 }
 
 /** Returns the URL of /scene/<name>.png if it exists, otherwise null (illustrated fallback). */
@@ -93,16 +101,16 @@ export function ExamRoom(props: {
   sex: 'male' | 'female'; patientName: string; patientMood?: string; examinerRole: string
   patientSpeaking: boolean; examinerSpeaking: boolean; action: ActionEvent | null; children?: ReactNode
   levelRef?: (el: HTMLDivElement | null) => void
-  use3D?: boolean; on3DFail?: () => void
+  use3D?: boolean; on3DFail?: () => void; models?: Models | null | false
 }) {
   const a = useSceneAssets(props.sex)
   const [ready3D, setReady3D] = useState(false)
-  if (props.use3D) {
+  if (props.use3D && props.models) {
     return (
       <div ref={props.levelRef} className="exam-room absolute inset-0 overflow-hidden bg-slate-300">
         <GLBoundary onFail={() => props.on3DFail?.()}>
           <Suspense fallback={<div className="absolute inset-0 grid place-items-center text-sm text-slate-600">Loading 3D examination room…</div>}>
-            <Room3D patientName={props.patientName} examinerRole={props.examinerRole} patientSpeaking={props.patientSpeaking}
+            <Room3D patientUrl={props.models.patient} examinerUrl={props.models.examiner} patientName={props.patientName} examinerRole={props.examinerRole} patientSpeaking={props.patientSpeaking}
               examinerSpeaking={props.examinerSpeaking} onReady={() => setReady3D(true)} />
           </Suspense>
         </GLBoundary>
@@ -110,7 +118,7 @@ export function ExamRoom(props: {
         <Hands event={props.action} />
         {ready3D && (
           <span className="absolute left-4 top-[84px] z-30 max-w-[45%] rounded-md bg-black/45 px-2 py-1 text-[10px] text-white/85 backdrop-blur">
-            3D room · Mixamo-rigged characters with skeletal animation and voice-driven motion · no facial lip-sync (models have no blendshapes)
+            3D room · Mixamo characters chosen to fit the patient · skeletal animation and voice-driven motion · no facial lip-sync
           </span>
         )}
         {props.children}

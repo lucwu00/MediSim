@@ -227,8 +227,8 @@ function FpsProbe() {
   return null
 }
 
-export default function Room3D({ patientName, examinerRole, patientSpeaking, examinerSpeaking, onReady }: {
-  patientName: string; examinerRole: string; patientSpeaking: boolean; examinerSpeaking: boolean; onReady?: () => void
+export default function Room3D({ patientUrl, examinerUrl, patientName, examinerRole, patientSpeaking, examinerSpeaking, onReady }: {
+  patientUrl: string; examinerUrl: string; patientName: string; examinerRole: string; patientSpeaking: boolean; examinerSpeaking: boolean; onReady?: () => void
 }) {
   const [bedTop, setBedTop] = useState(0.62)
   const [dpr, setDpr] = useState(1.25)
@@ -247,10 +247,10 @@ export default function Room3D({ patientName, examinerRole, patientSpeaking, exa
       <Room />
       <Suspense fallback={<Html center><div className="rounded-lg bg-white/90 px-3 py-2 text-sm text-slate-600 shadow">Loading characters…</div></Html>}>
         <Bed top={bedTop} />
-        <Character url={`${import.meta.env.BASE_URL}models/patient.glb`} height={1.3} seated position={[-0.5, 0, 0.28]} rotY={0.12}
+        <Character url={patientUrl} height={/female/.test(patientUrl) ? 1.24 : 1.3} seated position={[-0.5, 0, 0.28]} rotY={0.12}
           speaking={patientSpeaking} level="patient" label={patientName} role="AI Patient" tone="ring-sky-400"
           onFitted={({ hipsY }) => { setBedTop(Math.max(0.45, Math.min(0.8, hipsY - 0.06))); onReady?.() }} />
-        <Character url={`${import.meta.env.BASE_URL}models/examiner.glb`} height={1.68} position={[0.95, 0, -0.45]} rotY={-0.45}
+        <Character url={examinerUrl} height={/female/.test(examinerUrl) ? 1.64 : 1.72} position={[0.95, 0, -0.45]} rotY={-0.45}
           speaking={examinerSpeaking} level="examiner" label="Dr Koh" role={examinerRole} tone="ring-teal-400" />
         <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={8} blur={2.2} far={2} resolution={512} frames={1} />
       </Suspense>
@@ -258,5 +258,3 @@ export default function Room3D({ patientName, examinerRole, patientSpeaking, exa
   )
 }
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/patient.glb`)
-useGLTF.preload(`${import.meta.env.BASE_URL}models/examiner.glb`)

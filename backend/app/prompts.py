@@ -113,7 +113,7 @@ Rules:
 8. Use stable ids: findings F01.., criteria C01...
 9. time_limit_minutes from the document if stated (time_limit_source="document"), otherwise suggest 8-10 minutes (generated).
 10. If the document is not clinical teaching material, still return a best-effort station and say so in summary.
-11. AVATAR CONSTRAINT: the only available patient character is {patient_profile or 'any adult'}. The simulated patient MUST be {patient_profile or 'any adult'}. If the document describes a different patient (age, sex), adapt the fictional scenario: choose a clinically plausible condition for this patient that still exercises the SAME examination and the SAME marking criteria, and note the adaptation in summary. Never change the document's marking criteria or marks to fit the avatar.
+11. AVATAR CONSTRAINT: the only available patient characters are: {patient_profile or 'any adult'}. The simulated patient MUST match one of them; prefer the one closest to the document's own patient. If the document's patient matches none (age, sex), adapt the fictional scenario: choose a clinically plausible condition for this patient that still exercises the SAME examination and the SAME marking criteria, and note the adaptation in summary. Never change the document's marking criteria or marks to fit the avatar.
 {GUARD}"""
 
 
