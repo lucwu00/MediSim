@@ -34,6 +34,11 @@ export default function Layout() {
           </nav>
         </div>
       </header>
+      {import.meta.env.VITE_PREVIEW === '1' && (
+        <div className="border-b border-violet-200 bg-violet-50 px-4 py-2 text-center text-xs text-violet-900">
+          <strong>Preview build.</strong> This copy runs without the MediSim backend, so live voice, uploads and AI assessment are off. Open the labelled sample session from the dashboard to see the results page.
+        </div>
+      )}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6"><Outlet /></main>
       <footer className="border-t border-slate-200/70 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 text-xs leading-relaxed text-slate-500 sm:px-6">

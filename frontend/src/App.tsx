@@ -1,4 +1,6 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
+
+const Router = import.meta.env.VITE_PREVIEW === '1' ? MemoryRouter : BrowserRouter
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Materials from './pages/Materials'
@@ -8,7 +10,7 @@ import Results from './pages/Results'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
@@ -19,6 +21,6 @@ export default function App() {
           <Route path="*" element={<Dashboard />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </Router>
   )
 }

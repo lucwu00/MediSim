@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 backend/.env
 backend/medisim.db
+dist-preview/
