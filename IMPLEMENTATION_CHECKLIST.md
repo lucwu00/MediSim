@@ -40,9 +40,13 @@ Test environment note: Claude's build workspace cannot reach OpenAI, Google mode
 - ✅ Latency metrics: action event → paint, speech start → action, actions before end of speech; API call counts
 
 ## Phase 4: interactive 3D room
-- ⛔ Not built. Blocked on licensed, rigged human 3D models, which cannot be downloaded from the build environment, and on time.
-  Needed: rigged GLB characters with blendshapes or visemes (e.g. Mixamo/Character Creator, licence checked), placed in `frontend/public/models/`.
-  Then: React Three Fiber room, idle/breathing/blink, audio-driven jaw/visemes, IK hands to anatomical targets.
+- ✅ React Three Fiber room: walls, window with blinds, examination bed with raised backrest, wall vital-signs monitor, IV pole, sink cabinet, hand-rub dispenser, curtain, instrument trolley (stethoscope, BP cuff, pulse oximeter, thermometer), shadows, ACES tone mapping
+- ✅ Patient (seated on the bed edge) and examiner (standing) in the same room, from user-supplied Mixamo FBX converted to meshopt/WebP GLB (78 MB → 2.1 MB)
+- ✅ Skeletal talking animations; gestures slow when silent; breathing; head turns toward the student; audio-driven head motion while speaking; name tags with active-speaker ring
+- ✅ Adaptive DPR, performance monitor, lazy-loaded chunk, 2D fallback on WebGL failure or missing models, 2D/3D toggle, FPS metric
+- ⛔ Lip-sync and blinking: these models have no facial blendshapes. Needs models with visemes (e.g. ARKit blendshapes)
+- ⛔ 3D hands with IK and patient positioning animations: hands are 2D overlays over the 3D scene; patient position changes need extra Mixamo clips (e.g. "Lying", "Sit to lie")
+- Models are **not committed** (Mixamo licence: use in projects, not redistribution). Put `patient.glb` and `examiner.glb` in `frontend/public/models/`
 
 ## Phase 5: multimodal assessment
 - ✅ Communication timing (pace, speaking time, interruptions) and camera observations sent with the transcript

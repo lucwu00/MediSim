@@ -7,3 +7,4 @@ backend/.env
 backend/medisim.db
 dist-preview/
 public/mediapipe/
+frontend/public/models/*.fbx

@@ -9,7 +9,8 @@ import type { VisionLive, VisionTracker } from '../media/vision'
 import { SessionRecorder, recordings } from '../media/recording'
 import { api, type Discipline, type MentorRequest, type Mode, type Station, type Turn } from '../api'
 import { RealtimeClient, type RTEvent } from '../realtime'
-import { ExamRoom } from '../scene/ExamRoom'
+import { ExamRoom, useModelsAvailable } from '../scene/ExamRoom'
+import { levels } from '../scene/levels'
 import { detectAction, ACTION_LABEL, INSTRUMENT, ART_ALIAS, type ActionEvent, type VisualAction } from '../scene/types'
 import { ErrorBox, Notice, Spinner, fmtTime } from '../components/ui'
 
@@ -61,6 +62,9 @@ export default function Room() {
   const [recAsk, setRecAsk] = useState(false)
   const [visionLive, setVisionLive] = useState<VisionLive | null>(null)
   const [visionFailed, setVisionFailed] = useState(false)
+  const modelsOk = useModelsAvailable()
+  const [prefer3D, setPrefer3D] = useState(true)
+  const use3D = !!modelsOk && prefer3D
   const [cams, setCams] = useState<MediaDeviceInfo[]>([])
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
   const [camId, setCamId] = useState('')
@@ -137,7 +141,8 @@ export default function Room() {
     let raf = 0
     const tick = () => {
       const el = roomEl.current
-      if (el) { el.style.setProperty('--pl', level(patientAnalyser.current).toFixed(3)); el.style.setProperty('--el', level(examinerAnalyser.current).toFixed(3)) }
+      levels.patient = level(patientAnalyser.current); levels.examiner = level(examinerAnalyser.current)
+      if (el) { el.style.setProperty('--pl', levels.patient.toFixed(3)); el.style.setProperty('--el', levels.examiner.toFixed(3)) }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -531,6 +536,8 @@ export default function Room() {
       mentor_calls: c.mentorCalls, tts_calls: c.ttsCalls,
       vision_avg_process_ms: 'avg_process_ms' in vision ? vision.avg_process_ms : null,
       vision_avg_fps: 'avg_fps' in vision ? vision.avg_fps : null,
+      render_mode: use3D ? '3D' : '2D',
+      render_fps_avg: levels.fps.length ? Math.round(levels.fps.reduce((a, b) => a + b, 0) / levels.fps.length) : null,
     }
     const events = [...eventsRef.current, ...((vision.observations ?? []).map(o => ({ t: o.t, type: 'vision', label: o.detail })))].sort((a, b) => a.t - b.t)
     const turns = tRef.current.filter(t => t.text.trim())
@@ -545,7 +552,7 @@ export default function Room() {
       setErr(`Assessment failed: ${(e as Error).message}`); setPhase('live'); finishing.current = false
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stationId, mode, discipline, nav, camConsent, visionConsent])
+  }, [stationId, mode, discipline, nav, camConsent, visionConsent, use3D])
   finishRef.current = finish
 
   // ---------- Timer ----------
@@ -625,6 +632,7 @@ export default function Room() {
       <div className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-slate-900 shadow-xl">
         <ExamRoom sex={cfg.patient.sex} patientName={`${cfg.patient.name}, ${cfg.patient.age}`} patientMood={mood ? mood[0].toUpperCase() + mood.slice(1).toLowerCase() : undefined}
           examinerRole={examinerRole} patientSpeaking={patientSpeaking} examinerSpeaking={mentorSpeaking} action={actionEv}
+          use3D={use3D} on3DFail={() => { setPrefer3D(false); setErr('3D room unavailable on this device, so showing the 2D room instead.') }}
           levelRef={el => { roomEl.current = el }}>
 
           {/* top-left status */}
@@ -706,6 +714,7 @@ export default function Room() {
             {mode === 'lab' && !viva && <button className={ctrl} onClick={() => runMentor('hint', false)} disabled={mentorThinking} title="Ask for a hint" aria-label="Ask for a hint"><Lightbulb className="h-5 w-5" /></button>}
             {!viva && <button className="flex h-11 items-center gap-2 rounded-full bg-amber-500 px-4 text-sm font-semibold text-white hover:bg-amber-600" onClick={beginViva}><Flag className="h-4 w-4" /> I have finished</button>}
             <button className="flex h-11 items-center gap-2 rounded-full bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700" onClick={finish}><PhoneOff className="h-4 w-4" /> {mode === 'exam' ? 'Submit' : 'End'}</button>
+            {modelsOk && <button className={`${ctrl} !w-auto px-3 text-xs font-bold`} onClick={() => setPrefer3D(v => !v)} title="Switch between the 3D and 2D room" aria-label="Toggle 3D room">{use3D ? '2D' : '3D'}</button>}
             <button className={ctrl} onClick={() => setDrawer(v => !v)} title="Transcript panel" aria-label="Toggle transcript panel">{drawer ? <PanelRightClose className="h-5 w-5" /> : <PanelRightOpen className="h-5 w-5" />}</button>
           </div>
         </ExamRoom>

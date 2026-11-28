@@ -132,6 +132,7 @@ export function MultimodalPanel({ r }: { r: Result }) {
             <li>Action event → on screen: {val(met.action_event_to_paint_ms_median, ' ms')} (median)</li>
             <li>Start of your speech → hands: {val(met.speech_start_to_action_ms_median, ' ms')} (median)</li>
             <li>Actions shown before you finished speaking: {val(met.actions_triggered_before_end_of_speech)} of {val(met.action_events)}</li>
+            <li>Room: {val(met.render_mode)} at {val(met.render_fps_avg, ' fps')}</li>
             <li>Vision processing: {val(met.vision_avg_process_ms, ' ms/frame')} at {val(met.vision_avg_fps, ' fps')}</li>
             <li className="flex items-center gap-1 text-xs text-slate-500"><Activity className="h-3 w-3" /> API calls: {val(met.mentor_calls)} examiner, {val(met.tts_calls)} voice</li>
           </ul>

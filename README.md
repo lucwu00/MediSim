@@ -67,6 +67,12 @@ Key design decisions:
 ## Implemented (P0)
 Preloaded respiratory station and sample rubric · PDF/TXT upload · extraction with review, edit and confirm · Lab Mode (checklist, live progress, hints, corrections, "why" questions) · Exam Mode (countdown, auto-submit, no coaching, end-of-station follow-up questions) · real-time voice patient · mentor/examiner with distinct voice · verbal examination recognition · transcript assessment · results page · text fallback (typed input over the realtime channel, or a fully text-based patient if WebRTC or the mic fails) · reconnect with context recap · saved results with deletion · disclaimers, PII warning, mic consent, no audio storage.
 
+## 3D examination room
+Put `patient.glb` and `examiner.glb` in `frontend/public/models/`. The 3D room switches on automatically, with a 2D/3D toggle in the control bar.
+The models are Mixamo characters (Adobe Mixamo licence, free to use in projects) and are deliberately not committed to git. To use other characters, download an FBX "with skin" from mixamo.com, convert it to GLB, then shrink it:
+`npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 1024`.
+Mixamo models have no facial blendshapes, so there is no lip-sync or blinking. Characters move with the voice through body and head animation.
+
 ## Webcam, recording and visual analysis
 On the briefing screen there are three **separate, optional** consents:
 - **Camera preview:** your mirrored webcam in a corner window. Switch camera or microphone with the gear icon.
@@ -84,7 +90,7 @@ Hands appear from the streaming transcript, often before you finish the sentence
 | Hands and instruments | **Simulated**: pre-drawn or pre-generated overlays triggered by what you say |
 | Physical findings | **Scripted**: fixed per station, selected by the examiner model |
 | Camera observations | **Live, local**: MediaPipe in the browser; observable behaviour only, not scored |
-| 3D room | **Not built**: needs licensed rigged 3D human models (see checklist) |
+| 3D room | **Live 3D rendering** with skeletal animation; no facial lip-sync (models lack blendshapes); hands are 2D overlays |
 
 ## Deferred / limitations
 - **External guideline verification (WHO / MOH / NICE) is not implemented.** The UI states this on every station and result.

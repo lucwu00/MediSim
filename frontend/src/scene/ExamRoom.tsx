@@ -1,6 +1,27 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { IllustratedExaminer, IllustratedHands, IllustratedPatient, IllustratedRoom } from './Illustrated'
 import { ACTION_LABEL, ART_ALIAS, type ActionEvent, type VisualAction } from './types'
+
+const Room3D = lazy(() => import('./Room3D'))
+
+class GLBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.onFail() }
+  render() { return this.state.failed ? null : this.props.children }
+}
+
+/** True when both 3D character models are present in /models (not committed to git; see README). */
+export function useModelsAvailable() {
+  const [ok, setOk] = useState<boolean | null>(null)
+  useEffect(() => {
+    const check = (n: string) => fetch(`${import.meta.env.BASE_URL}models/${n}.glb`, { method: 'HEAD' })
+      .then(r => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html')).catch(() => false)
+    const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()
+    Promise.all([check('patient'), check('examiner')]).then(([a, b]) => setOk(gl && a && b))
+  }, [])
+  return ok
+}
 
 /** Returns the URL of /scene/<name>.png if it exists, otherwise null (illustrated fallback). */
 function useAsset(name: string): string | null | undefined {
@@ -72,8 +93,30 @@ export function ExamRoom(props: {
   sex: 'male' | 'female'; patientName: string; patientMood?: string; examinerRole: string
   patientSpeaking: boolean; examinerSpeaking: boolean; action: ActionEvent | null; children?: ReactNode
   levelRef?: (el: HTMLDivElement | null) => void
+  use3D?: boolean; on3DFail?: () => void
 }) {
   const a = useSceneAssets(props.sex)
+  const [ready3D, setReady3D] = useState(false)
+  if (props.use3D) {
+    return (
+      <div ref={props.levelRef} className="exam-room absolute inset-0 overflow-hidden bg-slate-300">
+        <GLBoundary onFail={() => props.on3DFail?.()}>
+          <Suspense fallback={<div className="absolute inset-0 grid place-items-center text-sm text-slate-600">Loading 3D examination room…</div>}>
+            <Room3D patientName={props.patientName} examinerRole={props.examinerRole} patientSpeaking={props.patientSpeaking}
+              examinerSpeaking={props.examinerSpeaking} onReady={() => setReady3D(true)} />
+          </Suspense>
+        </GLBoundary>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-1/4 bg-gradient-to-t from-black/40 to-transparent" />
+        <Hands event={props.action} />
+        {ready3D && (
+          <span className="absolute left-4 top-[84px] z-30 max-w-[45%] rounded-md bg-black/45 px-2 py-1 text-[10px] text-white/85 backdrop-blur">
+            3D room · Mixamo-rigged characters with skeletal animation and voice-driven motion · no facial lip-sync (models have no blendshapes)
+          </span>
+        )}
+        {props.children}
+      </div>
+    )
+  }
   return (
     <div ref={props.levelRef} className="exam-room absolute inset-0 overflow-hidden bg-slate-300">
       {a.room ? <img src={a.room} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <IllustratedRoom />}
@@ -89,10 +132,10 @@ export function ExamRoom(props: {
 
       {/* Examiner standing beside the bed */}
       <div className={`char char-e absolute bottom-0 right-[9%] z-10 h-[90%] w-[26%] ${props.examinerSpeaking ? 'is-speaking' : ''}`}>
-        {a.examiner ? <img src={a.examiner} alt="Simulated examiner Dr Sarah Koh" className="h-full w-full object-contain object-bottom" />
+        {a.examiner ? <img src={a.examiner} alt="Simulated examiner Dr Koh" className="h-full w-full object-contain object-bottom" />
           : <IllustratedExaminer />}
         <div className="absolute bottom-[17%] left-1/2 z-20 -translate-x-1/2">
-          <NameTag name="Dr Sarah Koh" role={props.examinerRole} speaking={props.examinerSpeaking} tone="mentor" />
+          <NameTag name="Dr Koh" role={props.examinerRole} speaking={props.examinerSpeaking} tone="mentor" />
         </div>
       </div>
 

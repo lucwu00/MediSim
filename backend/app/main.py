@@ -341,7 +341,10 @@ def delete_result(rid: str):
 if config.FRONTEND_DIST.exists():
     app.mount("/assets", StaticFiles(directory=config.FRONTEND_DIST / "assets"), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    import mimetypes
+    mimetypes.add_type("model/gltf-binary", ".glb")
+
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(path: str):
         root = config.FRONTEND_DIST.resolve()
         f = (root / path).resolve()
