@@ -23,6 +23,8 @@ MENTOR_REASONING_EFFORT = _env("OPENAI_MENTOR_REASONING_EFFORT", "low")
 # Photorealistic scene assets (generated once with scripts/generate_scene_assets.py)
 IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-1.5")
 VIVA_QUESTIONS = int(_env("VIVA_QUESTIONS", "3"))
+# Simulated patients are generated to match the available 3D character model.
+PATIENT_PROFILE = _env("PATIENT_PROFILE", "a man aged 25 to 35")
 # Mentor / examiner voice (OpenAI TTS by default).
 TTS_MODEL = _env("OPENAI_TTS_MODEL", "gpt-4o-mini-tts")
 MENTOR_VOICE = _env("OPENAI_MENTOR_VOICE", "coral")

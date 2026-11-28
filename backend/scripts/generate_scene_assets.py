@@ -35,9 +35,9 @@ ASSETS = {
              "monitor and an alcohol hand-rub dispenser on the back wall, a small sink, a window with blinds. The centre and "
              "left of the floor are clear (no bed, no chairs, no people). Calm, clean, Singapore public hospital. " + STYLE),
     "patient_male": ("1024x1536", "transparent",
-                     "A fictional 64-year-old East Asian man sitting upright on the edge of a hospital examination bed with a white "
+                     "A fictional 28-year-old East Asian man sitting upright on the edge of a hospital examination bed with a white "
                      "sheet, wearing a light blue patient gown, hands resting on his knees, looking directly at the camera with a "
-                     "slightly anxious, mildly breathless expression, lips slightly parted. The whole bed and the man are visible. "
+                     "tired, feverish, slightly anxious expression, lips slightly parted. The whole bed and the man are visible. "
                      + CUTOUT + " " + STYLE),
     "patient_female": ("1024x1536", "transparent",
                        "A fictional 70-year-old Malay woman sitting upright on the edge of a hospital examination bed with a white "

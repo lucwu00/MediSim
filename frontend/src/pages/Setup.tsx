@@ -18,6 +18,14 @@ export default function Setup() {
   const station = stations?.find(s => s.id === stationId)
   useEffect(() => { if (station) setMinutes(station.config.time_limit_minutes || 8) }, [station])
 
+  // Demo convenience: switching discipline selects that discipline's preloaded station.
+  const pickDiscipline = (d: Discipline) => {
+    setDiscipline(d)
+    const demo = d === 'nursing' ? 'nursing-vitals-demo' : 'respiratory-demo'
+    if (stationId === 'respiratory-demo' || stationId === 'nursing-vitals-demo') setStationId(demo)
+  }
+  useEffect(() => { if (station?.config.discipline === 'nursing') setDiscipline('nursing'); else if (station?.config.discipline === 'medicine') setDiscipline('medicine') }, [station])
+
   const begin = () => nav(`/room?station=${stationId}&mode=${mode}&discipline=${discipline}&minutes=${minutes}`)
 
   return (
@@ -53,7 +61,7 @@ export default function Setup() {
             <div>
               <span className="label">3 · Discipline</span>
               <div className="flex gap-2">
-                {(['medicine', 'nursing'] as const).map(d => <button key={d} onClick={() => setDiscipline(d)} className={`btn flex-1 capitalize ${discipline === d ? 'btn-primary' : 'btn-ghost'}`}>{d}</button>)}
+                {(['medicine', 'nursing'] as const).map(d => <button key={d} onClick={() => pickDiscipline(d)} className={`btn flex-1 capitalize ${discipline === d ? 'btn-primary' : 'btn-ghost'}`}>{d}</button>)}
               </div>
             </div>
             <div>

@@ -30,9 +30,7 @@ export function IllustratedRoom() {
       <rect x="1090" y="150" width="240" height="160" rx="12" fill="#1f2a33" />
       <rect x="1104" y="164" width="212" height="132" rx="6" fill="#0b1419" />
       <path d="M1112 230h30l10-25 14 50 12-38 8 13h40l8-14 12 30 10-16h50" stroke="#34d399" strokeWidth="3" fill="none" />
-      <text x="1120" y="200" fill="#38bdf8" fontSize="22" fontFamily="sans-serif">SpO₂ 90</text>
-      <text x="1230" y="200" fill="#fbbf24" fontSize="22" fontFamily="sans-serif">RR 24</text>
-      <text x="1120" y="285" fill="#34d399" fontSize="22" fontFamily="sans-serif">HR 98</text>
+      <path d="M1112 270 q20 -18 40 0 t40 0 t40 0 t40 0 t40 0" stroke="#38bdf8" strokeWidth="3" fill="none" />
       <rect x="1205" y="310" width="10" height="90" fill="#aab4bb" />
       {/* hand rub dispenser + sink */}
       <rect x="1430" y="260" width="56" height="96" rx="10" fill="#f8fafc" stroke="#c7d0d6" strokeWidth="3" />
@@ -47,7 +45,7 @@ export function IllustratedRoom() {
 }
 
 export function IllustratedPatient({ sex }: { sex: 'male' | 'female' }) {
-  const hair = sex === 'male' ? '#8e959c' : '#5b524c'
+  const hair = sex === 'male' ? '#231d1a' : '#5b524c'
   return (
     <svg viewBox="0 0 520 640" className="h-full w-full" preserveAspectRatio="xMidYMax meet" aria-hidden>
       <defs>

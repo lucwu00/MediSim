@@ -1,0 +1,318 @@
+{
+  "title": "Vital Signs and Escalation (Nursing Demo)",
+  "discipline": "nursing",
+  "summary": "Measure and document a full set of vital signs for a 27-year-old man on day 1 after an appendicectomy, recognise deterioration and escalate appropriately.",
+  "candidate_instructions": "You are a nursing student on a surgical ward. Mr Ryan Tan, 27, is on day 1 after a laparoscopic appendicectomy. He has rung the call bell because he feels hot and shivery. Please measure and document a full set of vital signs, communicate with the patient, and escalate any concerns. Describe each step aloud; the examiner will give you the readings.",
+  "time_limit_minutes": 8,
+  "time_limit_source": "generated",
+  "learning_objectives": [
+    {
+      "text": "Measure temperature, pulse, respiratory rate, blood pressure and oxygen saturation accurately.",
+      "source": "generated"
+    },
+    {
+      "text": "Calculate an early warning score and recognise a deteriorating patient.",
+      "source": "generated"
+    },
+    {
+      "text": "Escalate concerns using a structured communication tool.",
+      "source": "generated"
+    }
+  ],
+  "equipment": [
+    {
+      "text": "Tympanic thermometer",
+      "source": "generated"
+    },
+    {
+      "text": "Manual or automated sphygmomanometer with correct cuff",
+      "source": "generated"
+    },
+    {
+      "text": "Pulse oximeter",
+      "source": "generated"
+    },
+    {
+      "text": "Watch with second hand",
+      "source": "generated"
+    },
+    {
+      "text": "Observation (NEWS2) chart",
+      "source": "generated"
+    },
+    {
+      "text": "Alcohol hand rub",
+      "source": "generated"
+    }
+  ],
+  "communication_requirements": [
+    {
+      "text": "Introduce yourself and verify identity with two identifiers.",
+      "source": "generated"
+    },
+    {
+      "text": "Explain each measurement and obtain consent.",
+      "source": "generated"
+    },
+    {
+      "text": "Ask about pain and comfort.",
+      "source": "generated"
+    },
+    {
+      "text": "Escalate using ISBAR.",
+      "source": "generated"
+    }
+  ],
+  "patient": {
+    "name": "Ryan Tan",
+    "age": 27,
+    "sex": "male",
+    "occupation": "Polytechnic lecturer",
+    "presenting_complaint": "Day 1 after a laparoscopic appendicectomy. Feels hot, shivery and generally unwell since early this morning.",
+    "history": [
+      {
+        "topic": "Current problem",
+        "detail": "Started shivering about two hours ago and feels hot and sweaty. Wound pain is worse than last night, about 5 out of 10, around the belly button and lower right side. Feels a bit light-headed when sitting up.",
+        "source": "generated"
+      },
+      {
+        "topic": "Surgery",
+        "detail": "Keyhole operation for appendicitis yesterday afternoon. Was told the appendix was 'quite inflamed'. Has had sips of water and a little porridge.",
+        "source": "generated"
+      },
+      {
+        "topic": "Past medical history",
+        "detail": "Usually healthy. No long-term conditions.",
+        "source": "generated"
+      },
+      {
+        "topic": "Medications and allergies",
+        "detail": "Paracetamol on the ward, last given four hours ago. Allergic to penicillin: gets a rash.",
+        "source": "generated"
+      },
+      {
+        "topic": "Social",
+        "detail": "Lives with his wife. Non-smoker, drinks rarely.",
+        "source": "generated"
+      },
+      {
+        "topic": "Ideas, concerns, expectations",
+        "detail": "Worried something went wrong with the operation. Wants to know if he can still go home tomorrow.",
+        "source": "generated"
+      }
+    ],
+    "emotional_state": "Uncomfortable, shivery and worried; speaks quietly and sometimes clenches his jaw against the shivers. Calmer when the student explains what they are doing.",
+    "personality": "Polite and articulate, asks sensible questions, slightly anxious about complications.",
+    "opening_line": "Hi... thanks for coming. I feel really cold and shivery, but also very hot. Is that normal?"
+  },
+  "findings": [
+    {
+      "id": "F_TEMP",
+      "category": "vitals",
+      "trigger": "Measuring the temperature",
+      "finding": "Tympanic temperature is 38.3 °C.",
+      "source": "generated"
+    },
+    {
+      "id": "F_PULSE",
+      "category": "vitals",
+      "trigger": "Palpating the radial pulse",
+      "finding": "Radial pulse is 112 beats per minute, regular, bounding.",
+      "source": "generated"
+    },
+    {
+      "id": "F_RR",
+      "category": "vitals",
+      "trigger": "Counting the respiratory rate",
+      "finding": "Respiratory rate is 22 breaths per minute, regular.",
+      "source": "generated"
+    },
+    {
+      "id": "F_BP",
+      "category": "vitals",
+      "trigger": "Measuring blood pressure",
+      "finding": "Blood pressure is 104/66 mmHg. His baseline yesterday was 128/78.",
+      "source": "generated"
+    },
+    {
+      "id": "F_SPO2",
+      "category": "vitals",
+      "trigger": "Measuring oxygen saturation",
+      "finding": "SpO2 is 95% on room air.",
+      "source": "generated"
+    },
+    {
+      "id": "F_CONSC",
+      "category": "general",
+      "trigger": "Assessing level of consciousness (ACVPU)",
+      "finding": "He is alert (A on ACVPU) and orientated.",
+      "source": "generated"
+    },
+    {
+      "id": "F_PAIN",
+      "category": "general",
+      "trigger": "Assessing pain",
+      "finding": "Pain score 5 out of 10 around the port sites, worse on moving.",
+      "source": "generated"
+    },
+    {
+      "id": "F_WOUND",
+      "category": "inspection",
+      "trigger": "Inspecting the wound dressings",
+      "finding": "Port-site dressings are dry and intact. The skin around the umbilical port is slightly red.",
+      "source": "generated"
+    },
+    {
+      "id": "F_NEWS",
+      "category": "other",
+      "trigger": "Calculating the NEWS2 score",
+      "finding": "If calculated: RR 22 scores 2, SpO2 95% scores 1, room air 0, systolic 104 scores 1, pulse 112 scores 2, alert 0, temperature 38.3 scores 1. NEWS2 total is 7.",
+      "source": "generated"
+    }
+  ],
+  "rubric": {
+    "type": "formative",
+    "total_marks": 20,
+    "pass_mark": null,
+    "criteria": [
+      {
+        "id": "C01",
+        "section": "Preparation",
+        "description": "Performs hand hygiene before patient contact",
+        "marks": 1,
+        "critical": true,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C02",
+        "section": "Preparation",
+        "description": "Introduces self and verifies patient identity with two identifiers",
+        "marks": 2,
+        "critical": true,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C03",
+        "section": "Preparation",
+        "description": "Explains the procedure and obtains verbal consent",
+        "marks": 2,
+        "critical": true,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C04",
+        "section": "Preparation",
+        "description": "Positions the patient comfortably, arm supported at heart level",
+        "marks": 1,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C05",
+        "section": "Measurement",
+        "description": "Measures temperature correctly with an appropriate device",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C06",
+        "section": "Measurement",
+        "description": "Palpates the radial pulse for 60 seconds, noting rate, rhythm and volume",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C07",
+        "section": "Measurement",
+        "description": "Counts the respiratory rate discreetly for 60 seconds",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C08",
+        "section": "Measurement",
+        "description": "Measures blood pressure with the correct cuff size and placement",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C09",
+        "section": "Measurement",
+        "description": "Measures oxygen saturation, noting whether on room air or oxygen",
+        "marks": 1,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C10",
+        "section": "Documentation",
+        "description": "Documents the values and calculates the early warning score (NEWS2)",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C11",
+        "section": "Escalation",
+        "description": "Identifies the abnormal values and escalates to the nurse in charge or doctor using a structured handover (e.g. ISBAR)",
+        "marks": 2,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      },
+      {
+        "id": "C12",
+        "section": "Completion",
+        "description": "Thanks the patient, ensures comfort, and performs hand hygiene",
+        "marks": 1,
+        "critical": false,
+        "source": "generated",
+        "source_ref": null
+      }
+    ]
+  },
+  "critical_omissions": [
+    "No hand hygiene before patient contact",
+    "Did not verify patient identity",
+    "Did not obtain consent",
+    "Did not recognise NEWS2 of 7 or escalate urgently"
+  ],
+  "followup_questions": [
+    {
+      "text": "What is this patient's NEWS2 score, and what does it mean?",
+      "source": "generated"
+    },
+    {
+      "text": "Who would you escalate to, and how quickly?",
+      "source": "generated"
+    },
+    {
+      "text": "Give me your ISBAR handover for this patient.",
+      "source": "generated"
+    },
+    {
+      "text": "What might be causing this deterioration after surgery?",
+      "source": "generated"
+    }
+  ],
+  "source_references": [
+    {
+      "label": "MediSim sample station",
+      "excerpt": "This demonstration station and rubric were written by MediSim for practice. They are not an institutional marking scheme."
+    }
+  ]
+}

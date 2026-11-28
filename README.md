@@ -35,12 +35,17 @@ This generates the room, two fictional patients, the examiner and 8 first-person
 
 **Without an API key:** the dashboard offers a **pre-written sample session**. It is labelled as sample content and is never presented as live AI output.
 
-## Demo script (≈3 min)
-1. Dashboard → **Start practice** → Respiratory Examination (Demo) → Lab Mode → **Enter examination room**.
-2. Tick the mic consent box → **Start voice simulation**. The patient (Mr Lim) greets you.
-3. Say: *"Hi, I'm Alex, a medical student. Can I confirm your name and date of birth?"* → *"I've cleaned my hands. I'd like to examine your chest, is that okay?"* → *"I'd now percuss the chest, comparing left and right."* The mentor reads out the fixed finding, and the checklist updates.
-4. Press **Ask for a hint**, then **Finish session** to see the scored, criterion-by-criterion results with transcript evidence.
-5. Materials → upload `samples/nursing_vital_signs_osce.txt` (Nursing) → review the extracted rubric (it keeps the original 20-mark allocation) → **Confirm** → run it in **Exam Mode**. In Exam Mode there is a countdown, no checklist and no coaching, and the station ends automatically.
+## Demo script (4 runs, about 3 min each)
+Two preloaded stations fit the 3D characters (a man in his late 20s and the examiner). Switching discipline on the Simulation page selects the matching station.
+
+| Run | Station | Mode | Say, for example |
+|---|---|---|---|
+| 1 | Respiratory Examination (Medicine Demo): Daniel Lim, 28, right lower lobe pneumonia | Lab | "I've cleaned my hands…", "I'd percuss the back of the chest comparing both sides", then ask "why?" and press the hint button |
+| 2 | Same | Exam | Elicit dullness and bronchial breathing, press **I have finished**, answer the viva (CURB-65) |
+| 3 | Vital Signs and Escalation (Nursing Demo): Ryan Tan, 27, day 1 after appendicectomy | Lab | "I'll take a tympanic temperature", "count the respiratory rate for 60 seconds", "calculate NEWS2" |
+| 4 | Same | Exam | Measure all vitals, recognise NEWS2 = 7, give an ISBAR handover in the viva |
+
+Uploaded documents are adapted to the same character (`PATIENT_PROFILE` in `.env`): if a document describes a different patient, the scenario's condition is changed to fit, and the document's marking criteria are kept unchanged.
 
 ## Architecture
 

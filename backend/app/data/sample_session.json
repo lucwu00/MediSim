@@ -2,62 +2,244 @@
   "_note": "PRE-WRITTEN SAMPLE SESSION. This transcript and feedback were written by hand for demonstration when API credentials are unavailable. It is not live AI output.",
   "duration_seconds": 412,
   "transcript": [
-    {"speaker": "patient", "text": "Hello... sorry, a bit hard to talk. The breathing is not so good this week."},
-    {"speaker": "student", "text": "Hi, I'm Alex, a third-year medical student. Could I confirm your full name and date of birth please?"},
-    {"speaker": "patient", "text": "Daniel Lim. Third of March, 1962."},
-    {"speaker": "student", "text": "Thank you, Mr Lim. I've been asked to examine your chest today. It involves looking, feeling, tapping and listening with a stethoscope. Is that okay with you?"},
-    {"speaker": "patient", "text": "Okay, can. No problem."},
-    {"speaker": "student", "text": "Do you have any pain anywhere at the moment?"},
-    {"speaker": "patient", "text": "No pain. Just the breathing."},
-    {"speaker": "student", "text": "I'll sit you up at about 45 degrees and I'd need to see your chest. I'll keep you covered as much as possible."},
-    {"speaker": "student", "text": "From the end of the bed I'm looking at his general appearance, whether he is breathless, using accessory muscles, and any inhalers or oxygen around him."},
-    {"speaker": "mentor", "text": "Mr Lim is sitting upright, appears mildly breathless at rest, speaking in short sentences. He is using pursed-lip breathing and accessory neck muscles. An inhaler and a sputum pot with yellow-green sputum are at the bedside. No oxygen in use."},
-    {"speaker": "student", "text": "I'll look at the hands for clubbing, tar staining and cyanosis, and ask him to hold his hands out to check for a flap."},
-    {"speaker": "mentor", "text": "Tar staining on the right index and middle fingers. No finger clubbing. Peripheries warm. A fine tremor is present. No asterixis when the hands are held outstretched."},
-    {"speaker": "student", "text": "I'd feel the radial pulse and count the respiratory rate over thirty seconds."},
-    {"speaker": "mentor", "text": "Pulse 98 beats per minute, regular, normal volume. Respiratory rate is 24 breaths per minute with a prolonged expiratory phase."},
-    {"speaker": "student", "text": "Next I'd check the trachea is central and feel for lymph nodes in the neck."},
-    {"speaker": "mentor", "text": "Trachea is central. Tracheal tug is present. No cervical or supraclavicular lymphadenopathy."},
-    {"speaker": "student", "text": "Looking at the chest, I'm checking the shape, any scars, and if both sides move equally."},
-    {"speaker": "mentor", "text": "Hyperexpanded, barrel-shaped chest with increased anteroposterior diameter. No scars. Symmetrical movement."},
-    {"speaker": "student", "text": "For expansion, I'd place my hands on the lower chest with thumbs meeting in the middle and ask him to take a deep breath, watching how far my thumbs move apart on each side."},
-    {"speaker": "mentor", "text": "Chest expansion is reduced but symmetrical, approximately 2 cm bilaterally."},
-    {"speaker": "student", "text": "I'll percuss the chest."},
-    {"speaker": "mentor", "text": "Hyper-resonant percussion note throughout both lung fields."},
-    {"speaker": "student", "text": "Then I'd listen with the diaphragm, comparing left and right at the front, back and the sides."},
-    {"speaker": "mentor", "text": "Reduced vesicular breath sounds throughout both lungs with a prolonged expiratory phase and widespread polyphonic expiratory wheeze bilaterally. A few coarse crackles at the right base."},
-    {"speaker": "student", "text": "Thank you Mr Lim, that's all, you can put your shirt back on."},
-    {"speaker": "mentor", "text": "Please summarise your findings."},
-    {"speaker": "student", "text": "Mr Lim is breathless at rest with a hyperexpanded chest, hyper-resonance and widespread wheeze with some crackles at the right base, tar staining and a respiratory rate of 24. This is likely an infective exacerbation of COPD. I'd want a chest X-ray, sputum culture and bloods including a full blood count and CRP."}
+    {
+      "speaker": "patient",
+      "text": "Hi... sorry ah, a bit hard to talk. The chest hurts when I breathe in."
+    },
+    {
+      "speaker": "student",
+      "text": "Hi, I'm Alex, a third-year medical student. Could I confirm your full name and date of birth please?"
+    },
+    {
+      "speaker": "patient",
+      "text": "Daniel Lim. Fifth of March, 1998."
+    },
+    {
+      "speaker": "student",
+      "text": "Thank you, Mr Lim. I've been asked to examine your chest today. It involves looking, feeling, tapping and listening with a stethoscope. Is that okay with you?"
+    },
+    {
+      "speaker": "patient",
+      "text": "Okay, can. No problem."
+    },
+    {
+      "speaker": "student",
+      "text": "Do you have any pain anywhere at the moment?"
+    },
+    {
+      "speaker": "patient",
+      "text": "Only on the right side when I breathe in deeply."
+    },
+    {
+      "speaker": "student",
+      "text": "I'll sit you up at about 45 degrees and I'd need to see your chest. I'll keep you covered as much as possible."
+    },
+    {
+      "speaker": "student",
+      "text": "From the end of the bed I'm looking at his general appearance, whether he is breathless, using accessory muscles, and any inhalers or oxygen around him."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Mr Lim is sitting upright, looks flushed and unwell, mildly breathless at rest and splinting the right side of his chest. A sputum pot with rust-coloured sputum is at the bedside. No oxygen in use."
+    },
+    {
+      "speaker": "student",
+      "text": "I'll look at the hands for clubbing, cyanosis and temperature, and ask him to hold his hands out to check for a flap."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Hands warm and sweaty. No clubbing, no peripheral cyanosis, no tar staining. No tremor and no asterixis."
+    },
+    {
+      "speaker": "student",
+      "text": "I'd feel the radial pulse and count the respiratory rate over thirty seconds."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Pulse 112 beats per minute, regular, bounding. Respiratory rate is 26 breaths per minute, shallow, with reduced movement on the right."
+    },
+    {
+      "speaker": "student",
+      "text": "Next I'd check the trachea is central and feel for lymph nodes in the neck."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Trachea is central. No cervical or supraclavicular lymphadenopathy."
+    },
+    {
+      "speaker": "student",
+      "text": "Looking at the chest, I'm checking the shape, any scars, and if both sides move equally."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Normal chest shape, no scars. Reduced movement of the right lower chest compared with the left."
+    },
+    {
+      "speaker": "student",
+      "text": "For expansion, I'd place my hands on the lower chest with thumbs meeting in the middle and ask him to take a deep breath, watching how far my thumbs move apart on each side."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Chest expansion is reduced on the right side at the base, about 2 cm on the right compared with 4 cm on the left."
+    },
+    {
+      "speaker": "student",
+      "text": "I'll percuss the chest."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Dull percussion note over the right lower zone posteriorly and in the right axilla. Resonant elsewhere."
+    },
+    {
+      "speaker": "student",
+      "text": "Then I'd listen with the diaphragm, comparing left and right at the front, back and the sides."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Bronchial breath sounds with coarse inspiratory crackles over the right lower zone posteriorly. Vesicular elsewhere. No wheeze."
+    },
+    {
+      "speaker": "student",
+      "text": "Thank you Mr Lim, that's all, you can put your shirt back on."
+    },
+    {
+      "speaker": "mentor",
+      "text": "Please summarise your findings."
+    },
+    {
+      "speaker": "student",
+      "text": "Mr Lim is febrile, tachycardic and tachypnoeic, with reduced expansion, dullness, bronchial breathing and crackles at the right base. This is most likely right lower lobe community-acquired pneumonia. I'd want a chest X-ray, full blood count, CRP and sputum culture."
+    }
   ],
   "judgements": {
-    "C01": {"status": "not_demonstrated", "feedback": "You did not mention hand hygiene before touching the patient. State it aloud at the start of every station.", "evidence_turns": []},
-    "C02": {"status": "met", "feedback": "Clear introduction with name and role, and identity confirmed with two identifiers.", "evidence_turns": [1]},
-    "C03": {"status": "met", "feedback": "Good plain-language explanation and consent.", "evidence_turns": [3]},
-    "C04": {"status": "met", "feedback": "Positioning, exposure with dignity and asking about pain were all covered.", "evidence_turns": [5, 7]},
-    "C05": {"status": "met", "feedback": "Systematic general inspection including bedside clues.", "evidence_turns": [8]},
-    "C06": {"status": "met", "feedback": "Thorough hand examination including asterixis.", "evidence_turns": [10]},
-    "C07": {"status": "met", "feedback": "Pulse and respiratory rate assessed.", "evidence_turns": [12]},
-    "C08": {"status": "not_demonstrated", "feedback": "The face, eyes and mouth were not examined. Check for pallor and central cyanosis.", "evidence_turns": []},
-    "C09": {"status": "partial", "feedback": "Trachea and lymph nodes were checked, but the JVP was not assessed.", "evidence_turns": [14]},
-    "C10": {"status": "met", "feedback": "Good chest inspection.", "evidence_turns": [16]},
-    "C11": {"status": "met", "feedback": "Correct hand position and comparison described.", "evidence_turns": [18]},
-    "C12": {"status": "partial", "feedback": "You percussed but did not say you would compare sides systematically, front and back.", "evidence_turns": [20]},
-    "C13": {"status": "not_demonstrated", "feedback": "Tactile vocal fremitus or vocal resonance was not assessed.", "evidence_turns": []},
-    "C14": {"status": "met", "feedback": "Systematic auscultation comparing sides in all areas.", "evidence_turns": [22]},
-    "C15": {"status": "not_demonstrated", "feedback": "Remember to check for ankle and sacral oedema to look for cor pulmonale.", "evidence_turns": []},
-    "C16": {"status": "partial", "feedback": "You thanked the patient and helped him redress, but did not perform hand hygiene at the end.", "evidence_turns": [24]},
-    "C17": {"status": "met", "feedback": "Concise, structured summary with a sensible working diagnosis.", "evidence_turns": [26]},
-    "C18": {"status": "partial", "feedback": "Good choice of imaging and bloods, but oxygen saturation and an arterial blood gas were not mentioned despite a likely hypoxic patient.", "evidence_turns": [26]}
+    "C01": {
+      "status": "not_demonstrated",
+      "feedback": "You did not mention hand hygiene before touching the patient. State it aloud at the start of every station.",
+      "evidence_turns": []
+    },
+    "C02": {
+      "status": "met",
+      "feedback": "Clear introduction with name and role, and identity confirmed with two identifiers.",
+      "evidence_turns": [
+        1
+      ]
+    },
+    "C03": {
+      "status": "met",
+      "feedback": "Good plain-language explanation and consent.",
+      "evidence_turns": [
+        3
+      ]
+    },
+    "C04": {
+      "status": "met",
+      "feedback": "Positioning, exposure with dignity and asking about pain were all covered.",
+      "evidence_turns": [
+        5,
+        7
+      ]
+    },
+    "C05": {
+      "status": "met",
+      "feedback": "Systematic general inspection including bedside clues.",
+      "evidence_turns": [
+        8
+      ]
+    },
+    "C06": {
+      "status": "met",
+      "feedback": "Good hand examination including asterixis.",
+      "evidence_turns": [
+        10
+      ]
+    },
+    "C07": {
+      "status": "met",
+      "feedback": "Pulse and respiratory rate assessed.",
+      "evidence_turns": [
+        12
+      ]
+    },
+    "C08": {
+      "status": "not_demonstrated",
+      "feedback": "The face, eyes and mouth were not examined. Check for pallor and central cyanosis.",
+      "evidence_turns": []
+    },
+    "C09": {
+      "status": "partial",
+      "feedback": "Trachea and lymph nodes were checked, but the JVP was not assessed.",
+      "evidence_turns": [
+        14
+      ]
+    },
+    "C10": {
+      "status": "met",
+      "feedback": "Good chest inspection.",
+      "evidence_turns": [
+        16
+      ]
+    },
+    "C11": {
+      "status": "met",
+      "feedback": "Correct hand position and comparison described.",
+      "evidence_turns": [
+        18
+      ]
+    },
+    "C12": {
+      "status": "partial",
+      "feedback": "You percussed but did not say you would compare sides systematically, front and back.",
+      "evidence_turns": [
+        20
+      ]
+    },
+    "C13": {
+      "status": "not_demonstrated",
+      "feedback": "Tactile vocal fremitus or vocal resonance was not assessed.",
+      "evidence_turns": []
+    },
+    "C14": {
+      "status": "met",
+      "feedback": "Systematic auscultation comparing sides in all areas.",
+      "evidence_turns": [
+        22
+      ]
+    },
+    "C15": {
+      "status": "not_demonstrated",
+      "feedback": "Remember to check for ankle and sacral oedema to look for cor pulmonale.",
+      "evidence_turns": []
+    },
+    "C16": {
+      "status": "partial",
+      "feedback": "You thanked the patient and helped him redress, but did not perform hand hygiene at the end.",
+      "evidence_turns": [
+        24
+      ]
+    },
+    "C17": {
+      "status": "met",
+      "feedback": "Concise, structured summary that links the signs to consolidation and a sensible working diagnosis.",
+      "evidence_turns": [
+        26
+      ]
+    },
+    "C18": {
+      "status": "partial",
+      "feedback": "Good choice of imaging and bloods, but oxygen saturation, blood cultures and a severity score (CURB-65) were not mentioned in a febrile, tachycardic patient.",
+      "evidence_turns": [
+        26
+      ]
+    }
   },
   "incorrect_procedures": [],
   "communication_feedback": "Warm, clear introduction and consent. You explained each step in plain language. Consider checking in with the patient during the examination, as he was breathless.",
-  "clinical_reasoning_feedback": "Your summary linked the findings to an infective exacerbation of COPD. Strengthen it by commenting on oxygenation and severity, and what you would do immediately.",
+  "clinical_reasoning_feedback": "You correctly linked dullness, bronchial breathing and crackles to right lower lobe consolidation. Strengthen it by commenting on severity (CURB-65, oxygenation) and the possibility of sepsis.",
   "improvements": [
     "Say 'I would clean my hands' at the start and end of every station.",
     "Add face, eyes, mouth and JVP to your peripheral routine.",
     "Compare sides explicitly when percussing, and include vocal fremitus or resonance.",
-    "Finish with ankle and sacral oedema and request oxygen saturation or an ABG."
+    "Finish with ankle and sacral oedema, and always request oxygen saturation and a severity score."
   ],
   "next_session": "Repeat this station in Lab Practice Mode focusing on a complete peripheral examination and closing steps, then attempt Exam Mode again."
 }

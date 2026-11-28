@@ -42,11 +42,12 @@ def conn():
 def init_db() -> None:
     with conn() as c:
         c.executescript(SCHEMA)
-        builtin = json.loads((DATA_DIR / "respiratory_station.json").read_text(encoding="utf-8"))
-        c.execute(
-            "INSERT OR REPLACE INTO stations (id, config, origin, filename, doc_text, confirmed, created_at) VALUES (?,?,?,?,?,?,?)",
-            ("respiratory-demo", json.dumps(builtin), "builtin", None, None, 1, 0),
-        )
+        for sid, fname, order in (("respiratory-demo", "respiratory_station.json", 1), ("nursing-vitals-demo", "nursing_station.json", 0)):
+            builtin = json.loads((DATA_DIR / fname).read_text(encoding="utf-8"))
+            c.execute(
+                "INSERT OR REPLACE INTO stations (id, config, origin, filename, doc_text, confirmed, created_at) VALUES (?,?,?,?,?,?,?)",
+                (sid, json.dumps(builtin), "builtin", None, None, 1, order),
+            )
 
 
 def _station_row(r: sqlite3.Row, full: bool = True) -> dict:

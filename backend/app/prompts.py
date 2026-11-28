@@ -99,7 +99,7 @@ message: 1-2 short spoken sentences, natural, no lists or markdown. You remember
 {GUARD}"""
 
 
-def extraction_system(discipline: str) -> str:
+def extraction_system(discipline: str, patient_profile: str = "") -> str:
     return f"""You convert clinical skills teaching material into a structured OSCE simulation station for MediSim, a practice tool for {discipline} students.
 
 Rules:
@@ -113,6 +113,7 @@ Rules:
 8. Use stable ids: findings F01.., criteria C01...
 9. time_limit_minutes from the document if stated (time_limit_source="document"), otherwise suggest 8-10 minutes (generated).
 10. If the document is not clinical teaching material, still return a best-effort station and say so in summary.
+11. AVATAR CONSTRAINT: the only available patient character is {patient_profile or 'any adult'}. The simulated patient MUST be {patient_profile or 'any adult'}. If the document describes a different patient (age, sex), adapt the fictional scenario: choose a clinically plausible condition for this patient that still exercises the SAME examination and the SAME marking criteria, and note the adaptation in summary. Never change the document's marking criteria or marks to fit the avatar.
 {GUARD}"""
 
 

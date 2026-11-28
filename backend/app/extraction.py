@@ -71,7 +71,7 @@ async def build_station(doc_text: str, discipline: str) -> dict:
     truncated = len(doc_text) > config.MAX_DOC_CHARS
     body = doc_text[: config.MAX_DOC_CHARS]
     user = f"Discipline: {discipline}\n<document>\n{body}\n</document>"
-    result: StationConfig = await parse(config.TEXT_MODEL, prompts.extraction_system(discipline), user, StationConfig, effort="medium")
+    result: StationConfig = await parse(config.TEXT_MODEL, prompts.extraction_system(discipline, config.PATIENT_PROFILE), user, StationConfig, effort="medium")
     cfg = post_validate(result.model_dump(), doc_text)
     if truncated:
         cfg["extraction_notes"].append(f"Document was long; only the first {config.MAX_DOC_CHARS:,} characters were analysed.")

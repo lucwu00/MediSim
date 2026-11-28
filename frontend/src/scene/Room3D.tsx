@@ -2,7 +2,7 @@
    Characters: Mixamo-rigged models supplied by the user (frontend/public/models/*.glb, not committed).
    Real: skeletal animation, breathing, head look-at, audio-driven speaking motion, shadows.
    Not available with these models: facial blendshapes, so no lip-sync or blinking. */
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { AdaptiveDpr, ContactShadows, Html, PerformanceMonitor, RoundedBox, useAnimations, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -29,8 +29,11 @@ function Character({ url, height, position, rotY, speaking, level, seated, label
   const group = useRef<THREE.Group>(null)
   const tag = useRef<THREE.Group>(null)
   const inner = useRef<THREE.Group>(null)
-  const { actions, mixer } = useAnimations(gltf.animations, inner)
+  const { actions } = useAnimations(gltf.animations, inner)
   const [fit, setFit] = useState<{ s: number; y: number; top: number } | null>(null)
+  const fitted = useRef(false)
+  const onFittedRef = useRef(onFitted)
+  onFittedRef.current = onFitted
   const head = useMemo(() => findBone(scene, /Head$/), [scene])
   const neck = useMemo(() => findBone(scene, /Neck$/), [scene])
   const spine = useMemo(() => findBone(scene, /Spine2$/), [scene])
@@ -48,31 +51,26 @@ function Character({ url, height, position, rotY, speaking, level, seated, label
     if (act && level === 'patient') act.time = 3.2 // start mid-clip for variety
   }, [actions, gltf.animations, scene, level])
 
-  // Fit once after the first animated frame: scale to target height and place feet on the floor.
-  useLayoutEffect(() => {
-    let done = false
-    const id = requestAnimationFrame(() => {
-      if (done || !inner.current) return
-      const g = inner.current
-      g.scale.setScalar(1); g.position.set(0, 0, 0)
-      mixer.update(0.016)
-      g.updateMatrixWorld(true)
-      const box = new THREE.Box3().setFromObject(g, true)
-      const parentY = g.parent ? new THREE.Vector3().setFromMatrixPosition(g.parent.matrixWorld).y : 0
-      const h = box.max.y - box.min.y || 1
-      const s = height / h
-      const minLocal = box.min.y - parentY
-      const y = -minLocal * s
-      setFit({ s, y, top: (box.max.y - parentY) * s + y })
-      if (hips && onFitted) {
-        hips.getWorldPosition(tmp.v)
-        onFitted({ hipsY: (tmp.v.y - box.min.y) * s, minY: 0 })
-      }
-    })
-    return () => { done = true; cancelAnimationFrame(id) }
-  }, [mixer, height, hips, onFitted, tmp])
+  // Fit once, after the animation has driven a few frames: scale to target height and place feet on the floor.
+  const frames = useRef(0)
+  const doFit = () => {
+    const g = inner.current
+    if (!g) return
+    fitted.current = true
+    g.scale.setScalar(1); g.position.set(0, 0, 0)
+    g.updateMatrixWorld(true)
+    const box = new THREE.Box3().setFromObject(g, true)
+    const parentY = g.parent ? new THREE.Vector3().setFromMatrixPosition(g.parent.matrixWorld).y : 0
+    const h = box.max.y - box.min.y || 1
+    const s = height / h
+    const y = -(box.min.y - parentY) * s
+    g.scale.setScalar(s); g.position.set(0, y, 0)
+    setFit({ s, y, top: (box.max.y - parentY) * s + y })
+    if (hips && onFittedRef.current) { hips.getWorldPosition(tmp.v); onFittedRef.current({ hipsY: (tmp.v.y - box.min.y) * s, minY: 0 }) }
+  }
 
   useFrame((state, dt) => {
+    if (!fitted.current && ++frames.current >= 3 && Object.values(actions)[0]?.isRunning()) doFit()
     const lv = Math.min(1, levels[level] * 1.4)
     const action = Object.values(actions)[0]
     if (action) action.timeScale = THREE.MathUtils.lerp(action.timeScale, speaking ? 1 : 0.3, 0.05) // gestures settle when silent
@@ -143,9 +141,10 @@ function MonitorScreen() {
     g.strokeStyle = '#34d399'; g.lineWidth = 4; g.beginPath()
     for (let x = 0; x < 512; x += 4) { const p = x % 128; g.lineTo(x, 110 - (p > 50 && p < 58 ? 70 : p > 58 && p < 64 ? -30 : 0)) }
     g.stroke()
-    g.font = 'bold 44px sans-serif'; g.fillStyle = '#34d399'; g.fillText('HR 98', 24, 200)
-    g.fillStyle = '#38bdf8'; g.fillText('SpO₂ 90', 24, 270); g.fillStyle = '#fbbf24'; g.fillText('RR 24', 300, 200)
-    g.fillStyle = '#e2e8f0'; g.fillText('138/84', 300, 270)
+    g.strokeStyle = '#38bdf8'; g.lineWidth = 3; g.beginPath()
+    for (let x = 0; x < 512; x += 4) g.lineTo(x, 230 + Math.sin(x / 18) * 22)
+    g.stroke()
+    g.font = 'bold 34px sans-serif'; g.fillStyle = '#64748b'; g.fillText('Observations not yet taken', 36, 300)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   }, [])
   return <mesh position={[0, 0, 0.031]}><planeGeometry args={[0.56, 0.35]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
