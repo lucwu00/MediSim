@@ -1,0 +1,29 @@
+NURSING OSCE STATION: MEASUREMENT OF VITAL SIGNS (SAMPLE PRACTICE MATERIAL)
+(Fictional teaching material created for MediSim testing - not an institutional document.)
+
+Station duration: 8 minutes
+
+Scenario: An adult patient has returned to the ward after a minor procedure. Measure and document a full set of vital signs, communicate with the patient, and escalate any abnormal findings.
+
+Learning objectives
+- Measure temperature, pulse, respiratory rate, blood pressure and oxygen saturation accurately.
+- Communicate clearly and obtain consent.
+- Recognise abnormal values and escalate appropriately using an early warning score.
+
+Equipment: thermometer, automated or manual sphygmomanometer, pulse oximeter, watch with second hand, observation chart, alcohol hand rub.
+
+MARKING CHECKLIST (Total 20 marks)
+1. Performs hand hygiene before patient contact (1 mark) - CRITICAL
+2. Introduces self and verifies patient identity with two identifiers (2 marks) - CRITICAL
+3. Explains procedure and obtains verbal consent (2 marks) - CRITICAL
+4. Positions patient comfortably, arm supported at heart level (1 mark)
+5. Measures temperature correctly with appropriate device (2 marks)
+6. Palpates radial pulse for 60 seconds, noting rate, rhythm and volume (2 marks)
+7. Counts respiratory rate discreetly for 60 seconds (2 marks)
+8. Measures blood pressure with correct cuff size and placement (2 marks)
+9. Measures oxygen saturation, noting whether on room air or oxygen (1 mark)
+10. Documents values and calculates the early warning score (2 marks)
+11. Identifies abnormal values and states escalation to the nurse in charge or doctor (2 marks)
+12. Thanks patient, ensures comfort, and performs hand hygiene (1 mark)
+
+Pass mark: 14/20, and all critical items must be completed.

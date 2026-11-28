@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-navy-950: #071426;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #14305a;
+  --color-navy-700: #1e3f72;
+  --color-navy-600: #3a5a8c;
+}
+
+html { background: #f6f8fb; color: var(--color-navy-900); }
+body { min-height: 100vh; }
+
+.card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_4px_16px_rgba(16,24,40,0.04)]; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-primary { @apply bg-teal-600 text-white hover:bg-teal-700 active:bg-teal-800; }
+.btn-navy { @apply bg-navy-900 text-white hover:bg-navy-800; }
+.btn-ghost { @apply border border-slate-200 bg-white text-navy-900 hover:bg-slate-50; }
+.btn-danger { @apply border border-rose-200 bg-white text-rose-700 hover:bg-rose-50; }
+.label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+.input { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20; }
+.chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold; }
+
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 var(--ring); } 70% { box-shadow: 0 0 0 14px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.speaking { animation: ring-pulse 1.4s ease-out infinite; }
+@keyframes bar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+.eq span { animation: bar 0.9s ease-in-out infinite; transform-origin: bottom; }
+.eq span:nth-child(2) { animation-delay: 0.15s; } .eq span:nth-child(3) { animation-delay: 0.3s; } .eq span:nth-child(4) { animation-delay: 0.45s; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .speaking, .eq span, .fade-up { animation: none !important; } }
