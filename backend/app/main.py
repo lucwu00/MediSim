@@ -226,6 +226,22 @@ async def tts(req: TTSRequest):
 
 
 # ---------------- Assessment ----------------
+def _supplementary(req: AssessRequest) -> str:
+    """Browser-measured observations, offered as context for communication feedback only."""
+    parts = []
+    if req.communication:
+        parts.append(f"Communication timing (measured): {json.dumps(req.communication)[:1500]}")
+    if req.vision and req.vision.get("available"):
+        v = {k: req.vision.get(k) for k in ("face_visible_pct", "facing_screen_pct", "nods", "posture", "framing", "confidence")}
+        parts.append(f"Camera observations (measured, approximate): {json.dumps(v)}")
+    if not parts:
+        return ""
+    return ("\n<supplementary>\n" + "\n".join(parts) + "\n</supplementary>\n"
+            "Supplementary data may inform communication_feedback as gentle, hedged self-review points only. "
+            "It must NEVER change any criterion status, and never infer emotions, empathy or personality from it.")
+
+
+
 @app.post("/api/assess")
 async def assess(req: AssessRequest):
     _require_key()
@@ -237,7 +253,7 @@ async def assess(req: AssessRequest):
     try:
         a: AssessmentLLM = await parse(
             config.TEXT_MODEL, prompts.assessment_system(cfg, req.mode),
-            f"<transcript>\n{_numbered(req.transcript)}\n</transcript>", AssessmentLLM, effort="medium")
+            f"<transcript>\n{_numbered(req.transcript)}\n</transcript>" + _supplementary(req), AssessmentLLM, effort="medium")
     except Exception as e:
         _ai_error(e, "Assessment")
     judgements = {}
@@ -270,6 +286,8 @@ async def assess(req: AssessRequest):
         "transcript": [t.model_dump() for t in req.transcript],
         "source_references": cfg.get("source_references", []),
         "external_verification": "not_performed",
+        "multimodal": {"communication": req.communication, "vision": req.vision, "metrics": req.metrics},
+        "events": (req.events or [])[:500],
     }
     rid = db.save_result(req.station_id, cfg["title"], req.mode, result)
     return {"id": rid, **result}

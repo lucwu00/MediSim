@@ -67,6 +67,14 @@ Key design decisions:
 ## Implemented (P0)
 Preloaded respiratory station and sample rubric · PDF/TXT upload · extraction with review, edit and confirm · Lab Mode (checklist, live progress, hints, corrections, "why" questions) · Exam Mode (countdown, auto-submit, no coaching, end-of-station follow-up questions) · real-time voice patient · mentor/examiner with distinct voice · verbal examination recognition · transcript assessment · results page · text fallback (typed input over the realtime channel, or a fully text-based patient if WebRTC or the mic fails) · reconnect with context recap · saved results with deletion · disclaimers, PII warning, mic consent, no audio storage.
 
+## Webcam, recording and visual analysis
+On the briefing screen there are three **separate, optional** consents:
+- **Camera preview:** your mirrored webcam in a corner window. Switch camera or microphone with the gear icon.
+- **Visual analysis (local):** MediaPipe face and pose tracking runs in your browser (first use downloads about 10 MB of model files from Google). It notes observable behaviour only: face in frame, facing the screen, nods, shoulder posture, framing. No face recognition, no emotion detection, never scored.
+- **Recording:** webcam, your voice and the AI voices, stored **only in this browser** (IndexedDB). Play, download, delete and jump through the timeline on the results page.
+
+Hands appear from the streaming transcript, often before you finish the sentence. "I would not…" is ignored. See `IMPLEMENTATION_CHECKLIST.md` for exact status.
+
 ## Simulated vs live
 | Element | Status |
 |---|---|
@@ -75,12 +83,14 @@ Preloaded respiratory station and sample rubric · PDF/TXT upload · extraction 
 | Characters | **Simulated**: AI-generated still images (or the illustrated fallback) animated by audio level (speaking motion, glow, mouth movement on the illustrations). Not live video avatars, no facial expressions or lip-sync |
 | Hands and instruments | **Simulated**: pre-drawn or pre-generated overlays triggered by what you say |
 | Physical findings | **Scripted**: fixed per station, selected by the examiner model |
+| Camera observations | **Live, local**: MediaPipe in the browser; observable behaviour only, not scored |
+| 3D room | **Not built**: needs licensed rigged 3D human models (see checklist) |
 
 ## Deferred / limitations
 - **External guideline verification (WHO / MOH / NICE) is not implemented.** The UI states this on every station and result.
 - Inworld integration was not added. Live video avatars and facial expressions are not implemented (see the table above). ElevenLabs is an optional mentor-voice adapter (`ELEVENLABS_*` in `.env`) and was not tested live.
 - Scanned (image-only) PDFs are not supported (no OCR).
-- MediSim assesses verbal procedural knowledge only. It cannot assess palpation pressure, dexterity or bedside technique.
+- MediSim assesses verbal procedural knowledge only. Virtual hands show your stated intentions, not that you can physically perform a procedure. Camera observations describe observable behaviour, not emotion, empathy or competence. It cannot assess palpation pressure, dexterity or bedside technique.
 - No authentication. The SQLite database is local and single-user.
 - Live OpenAI calls were not exercised in the build environment. API shapes were checked against the official OpenAI Python SDK, and the backend was tested end-to-end against a local mock. Model IDs are configurable in `.env` if your account lacks access to the defaults.
 

@@ -1,7 +1,7 @@
 import io
 import re
 
-import fitz  # PyMuPDF
+import pymupdf as fitz
 
 from . import config, prompts
 from .llm import parse

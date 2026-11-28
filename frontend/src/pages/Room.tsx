@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Check, CheckCircle2, Circle, CircleDot, Flag, Keyboard, Lightbulb, Loader2, Mic, MicOff, PanelRightClose, PanelRightOpen,
-  Pencil, PhoneOff, RefreshCw, Send, Stethoscope, Volume2, VolumeX, Wifi, WifiOff, X,
+  Pencil, PhoneOff, RefreshCw, Send, Stethoscope, Video, VideoOff, Volume2, VolumeX, Wifi, WifiOff, X,
 } from 'lucide-react'
+import { StudentCam } from '../media/StudentCam'
+import type { VisionLive, VisionTracker } from '../media/vision'
+import { SessionRecorder, recordings } from '../media/recording'
 import { api, type Discipline, type MentorRequest, type Mode, type Station, type Turn } from '../api'
 import { RealtimeClient, type RTEvent } from '../realtime'
 import { ExamRoom } from '../scene/ExamRoom'
-import { guessAction, type VisualAction } from '../scene/types'
+import { detectAction, ACTION_LABEL, INSTRUMENT, ART_ALIAS, type ActionEvent, type VisualAction } from '../scene/types'
 import { ErrorBox, Notice, Spinner, fmtTime } from '../components/ui'
 
 type Phase = 'brief' | 'connecting' | 'live' | 'assessing'
@@ -47,7 +50,21 @@ export default function Room() {
   const [elapsed, setElapsed] = useState(0)
   const [textInput, setTextInput] = useState('')
   const [viva, setViva] = useState(false)
-  const [action, setAction] = useState<VisualAction>('none')
+  const [actionEv, setActionEv] = useState<ActionEvent | null>(null)
+  // webcam / recording / vision
+  const [camConsent, setCamConsent] = useState(true)
+  const [visionConsent, setVisionConsent] = useState(false)
+  const [recConsent, setRecConsent] = useState(false)
+  const [camStream, setCamStream] = useState<MediaStream | null>(null)
+  const [camOn, setCamOn] = useState(true)
+  const [recording, setRecording] = useState(false)
+  const [recAsk, setRecAsk] = useState(false)
+  const [visionLive, setVisionLive] = useState<VisionLive | null>(null)
+  const [visionFailed, setVisionFailed] = useState(false)
+  const [cams, setCams] = useState<MediaDeviceInfo[]>([])
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([])
+  const [camId, setCamId] = useState('')
+  const [micId, setMicId] = useState('')
   const [drawer, setDrawer] = useState(() => window.innerWidth >= 1100)
   const [tab, setTab] = useState<Tab>('transcript')
   const [quickType, setQuickType] = useState(false)
@@ -65,6 +82,7 @@ export default function Room() {
   const mentorPending = useRef<null | { request: MentorRequest; allowPatient: boolean }>(null)
   const speechChain = useRef<Promise<void>>(Promise.resolve())
   const examinerSpeakingRef = useRef(false)
+  const studentSpeakingRef = useRef(false)
   const vivaRef = useRef(false)
   const vivaAsked = useRef(0)
   const finishing = useRef(false)
@@ -77,11 +95,30 @@ export default function Room() {
   const patientAnalyser = useRef<AnalyserNode | null>(null)
   const examinerAnalyser = useRef<AnalyserNode | null>(null)
   const roomEl = useRef<HTMLDivElement | null>(null)
+  const camStreamRef = useRef<MediaStream | null>(null)
+  const visionRef = useRef<VisionTracker | null>(null)
+  const visionReady = useRef(false)
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
+  const recorderRef = useRef<SessionRecorder | null>(null)
+  const recDest = useRef<MediaStreamAudioDestinationNode | null>(null)
+  const recMeta = useRef<{ blob: Blob; mime: string; startOffset: number } | null>(null)
+  const recStartOffset = useRef(0)
+  const patientStream = useRef<MediaStream | null>(null)
+  const eventsRef = useRef<{ t: number; type: string; label: string }[]>([])
+  const lastAction = useRef<{ action: VisualAction; at: number }>({ action: 'none', at: 0 })
+  const partials = useRef(new Map<string, string>())
+  const lat = useRef({ paint: [] as number[], fromSpeechStart: [] as number[], beforeSpeechEnd: 0, total: 0 })
+  const comm = useRef({ speechStart: 0, studentMs: 0, patientStart: 0, patientMs: 0, interruptions: 0, mentorCalls: 0, ttsCalls: 0 })
+  const now = () => (Date.now() - startTime.current) / 1000
+  const logEvent = (type: string, label: string) => { eventsRef.current.push({ t: now(), type, label }) }
 
   useEffect(() => {
     api.station(stationId).then(setStation).catch(e => setErr(e.message))
     api.health().then(h => { setAiReady(h.openai_configured); if (h.viva_questions) setVivaLimit(h.viva_questions) }).catch(() => setAiReady(false))
-    return () => { rt.current?.close(); micStream.current?.getTracks().forEach(t => t.stop()); audioCtx.current?.close().catch(() => {}) }
+    return () => {
+      rt.current?.close(); micStream.current?.getTracks().forEach(t => t.stop()); audioCtx.current?.close().catch(() => {})
+      camStreamRef.current?.getTracks().forEach(t => t.stop()); visionRef.current?.close()
+    }
   }, [stationId])
 
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }) }, [transcript, patientDraft, tab, drawer])
@@ -109,12 +146,29 @@ export default function Room() {
 
   const addTurn = useCallback((t: LiveTurn) => setTranscript(ts => [...ts, { ...t, t: (Date.now() - startTime.current) / 1000 }]), [])
 
-  const showAction = useCallback((a: VisualAction) => {
-    if (a === 'none') return
-    setAction(a)
+  /** Action controller: dedupes, renders immediately, measures latency, logs to the timeline. Never affects marks. */
+  const fireAction = useCallback((ev: ActionEvent | null) => {
+    if (!ev || ev.action === 'none') return
+    const nowMs = Date.now()
+    if (lastAction.current.action === ev.action && nowMs - lastAction.current.at < 6000) return // duplicate
+    lastAction.current = { action: ev.action, at: nowMs }
+    const t0 = performance.now()
+    setActionEv(ev)
+    requestAnimationFrame(() => requestAnimationFrame(() => lat.current.paint.push(performance.now() - t0)))
+    lat.current.total++
+    if (comm.current.speechStart) {
+      lat.current.fromSpeechStart.push(nowMs - comm.current.speechStart)
+      if (studentSpeakingRef.current) lat.current.beforeSpeechEnd++
+    }
+    logEvent('action', `${ev.procedure}${ev.location ? ` · ${ev.location}` : ''}${ev.instrument ? ` · ${ev.instrument}` : ''} (${ev.source})`)
     window.clearTimeout(actionTimer.current)
-    actionTimer.current = window.setTimeout(() => setAction('none'), 7000)
+    actionTimer.current = window.setTimeout(() => setActionEv(null), 7000)
   }, [])
+  const showAction = useCallback((a: VisualAction, text = '') => {
+    if (a === 'none') return
+    fireAction({ action: a, procedure: ACTION_LABEL[a], location: detectAction(text, 'examiner-model', 0)?.location ?? null,
+      instrument: INSTRUMENT[a] ?? null, confidence: 0.85, source: 'examiner-model', t: now(), animation: `hand_${ART_ALIAS[a]}` })
+  }, [fireAction])
 
   // ---------- Turn-taking controller ----------
   /** Patient speaks only when the controller asks. */
@@ -142,6 +196,7 @@ export default function Room() {
       setMentorSpeaking(true)
       try {
         if (mentorVoiceRef.current) {
+          comm.current.ttsCalls++
           const blob = await api.tts(text)
           const url = URL.createObjectURL(blob)
           const audio = new Audio(url)
@@ -150,6 +205,7 @@ export default function Room() {
               const src = audioCtx.current.createMediaElementSource(audio)
               const an = audioCtx.current.createAnalyser(); an.fftSize = 512
               src.connect(an); an.connect(audioCtx.current.destination)
+              if (recDest.current) src.connect(recDest.current)
               examinerAnalyser.current = an
             }
           } catch { /* plays without level meter */ }
@@ -181,8 +237,9 @@ export default function Room() {
     const lastStudent = [...tRef.current].reverse().find(t => t.speaker === 'student')?.text ?? ''
     // If the examiner model is slow, let the patient answer ordinary conversation anyway.
     const fallback = allowPatient ? window.setTimeout(() => {
-      if (!patientDone && guessAction(lastStudent) === 'none') { patientDone = true; triggerPatient() }
+      if (!patientDone && !detectAction(lastStudent, 'final-transcript', 0)) { patientDone = true; triggerPatient() }
     }, 4500) : undefined
+    comm.current.mentorCalls++
     try {
       const r = await api.mentor(stationId, mode, tRef.current.filter(t => t.text.trim()), progressRef.current, revealedRef.current, request,
         { viva_questions_asked: vivaAsked.current, minutes })
@@ -197,7 +254,8 @@ export default function Room() {
         progressRef.current = next; _setProgress(next)
       }
       revealedRef.current = [...revealedRef.current, ...r.findings.map(f => f.id)]
-      showAction(r.visual_action)
+      r.findings.forEach(f => logEvent('finding', `${f.category}: ${f.text.slice(0, 80)}`))
+      showAction(r.visual_action, lastStudent)
       if (r.speak) {
         addTurn({ speaker: 'mentor', text: r.spoken_text, findings: r.findings })
         rt.current?.addSystemNote(`[Dr Koh, the ${mode === 'lab' ? 'mentor' : 'examiner'}, said to the student: "${r.spoken_text}". Do not reply to this; wait to be addressed.]`)
@@ -221,16 +279,29 @@ export default function Room() {
   }, [stationId, mode, minutes, addTurn, speak, triggerPatient, showAction])
 
   const onStudentTurn = useCallback((text: string) => {
-    showAction(guessAction(text))
+    fireAction(detectAction(text, 'final-transcript', now()))
     if (vivaRef.current) runMentor('viva', false)
     else runMentor('turn', true)
-  }, [runMentor, showAction])
+  }, [runMentor, fireAction])
 
   // ---------- Realtime events ----------
   const onEvent = useCallback((e: RTEvent) => {
     switch (e.type) {
-      case 'input_audio_buffer.speech_started': setStudentSpeaking(true); break
-      case 'input_audio_buffer.speech_stopped': setStudentSpeaking(false); break
+      case 'input_audio_buffer.speech_started':
+        setStudentSpeaking(true); studentSpeakingRef.current = true; comm.current.speechStart = Date.now()
+        if (patientSpeakingRef.current) { comm.current.interruptions++; logEvent('interruption', 'You started speaking while the patient was talking') }
+        break
+      case 'input_audio_buffer.speech_stopped':
+        setStudentSpeaking(false); studentSpeakingRef.current = false
+        if (comm.current.speechStart) comm.current.studentMs += Date.now() - comm.current.speechStart
+        break
+      case 'conversation.item.input_audio_transcription.delta': { // streaming partial transcript -> instant action
+        const id = e.item_id as string
+        const text = (partials.current.get(id) ?? '') + String(e.delta ?? '')
+        partials.current.set(id, text)
+        fireAction(detectAction(text, 'partial-transcript', now()))
+        break
+      }
       case 'input_audio_buffer.committed':
         addTurn({ speaker: 'student', text: '', id: e.item_id as string }); break
       case 'conversation.item.input_audio_transcription.completed': {
@@ -248,21 +319,23 @@ export default function Room() {
         setPatientDraft('')
         if (String(e.transcript ?? '').trim()) addTurn({ speaker: 'patient', text: String(e.transcript) })
         break
-      case 'output_audio_buffer.started': patientSpeakingRef.current = true; setPatientSpeaking(true); break
+      case 'output_audio_buffer.started': patientSpeakingRef.current = true; setPatientSpeaking(true); comm.current.patientStart = Date.now(); break
       case 'output_audio_buffer.stopped':
-      case 'output_audio_buffer.cleared': patientSpeakingRef.current = false; setPatientSpeaking(false); break
+      case 'output_audio_buffer.cleared':
+        if (patientSpeakingRef.current && comm.current.patientStart) comm.current.patientMs += Date.now() - comm.current.patientStart
+        patientSpeakingRef.current = false; setPatientSpeaking(false); break
       case 'error': {
         const msg = (e.error as { message?: string })?.message ?? 'Unknown realtime error'
         if (!/cancel|no active response|already has an active response/i.test(msg)) setErr(`Realtime: ${msg}`)
         break
       }
     }
-  }, [addTurn, onStudentTurn])
+  }, [addTurn, onStudentTurn, fireAction])
 
   const connectVoice = useCallback(async (resume: boolean) => {
     setConn('connecting')
     if (!micStream.current) {
-      micStream.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      micStream.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(micId ? { deviceId: { exact: micId } } : {}) } })
     }
     const s = await api.realtimeSession(stationId, mode)
     rt.current?.close()
@@ -276,8 +349,11 @@ export default function Room() {
         try {
           if (!audioCtx.current) return
           const an = audioCtx.current.createAnalyser(); an.fftSize = 512
-          audioCtx.current.createMediaStreamSource(stream).connect(an) // analyse only; the <audio> element plays it
+          const src = audioCtx.current.createMediaStreamSource(stream)
+          src.connect(an) // analyse only; the <audio> element plays it
           patientAnalyser.current = an
+          patientStream.current = stream
+          if (recDest.current) src.connect(recDest.current)
         } catch { /* no level meter */ }
       },
     })
@@ -298,6 +374,7 @@ export default function Room() {
     addTurn({ speaker: 'system', text: mode === 'lab'
       ? 'Lab Practice Mode. Talk to the patient and describe each examination step aloud. Dr Koh will teach, give findings and challenge you.'
       : 'Exam Simulation Mode. Dr Koh will only give findings you elicit and will ask assessment questions. Press "I have finished" for the viva.' })
+    if (camConsent) await startCamera()
     if (as === 'voice') {
       try {
         await connectVoice(false)
@@ -308,6 +385,8 @@ export default function Room() {
       }
     }
     setPhase('live')
+    refreshDevices()
+    if (recConsent) startRecording()
     // Examiner opens the station, then the patient greets the student.
     await runMentor('start', false)
     speechChain.current.then(() => triggerPatient())
@@ -341,23 +420,132 @@ export default function Room() {
     runMentor('viva', false)
   }
 
+  // ---------- Webcam, recording, vision ----------
+  const refreshDevices = async () => {
+    try {
+      const ds = await navigator.mediaDevices.enumerateDevices()
+      setCams(ds.filter(d => d.kind === 'videoinput')); setMics(ds.filter(d => d.kind === 'audioinput'))
+      setCamId(id => id || camStreamRef.current?.getVideoTracks()[0]?.getSettings().deviceId || '')
+      setMicId(id => id || micStream.current?.getAudioTracks()[0]?.getSettings().deviceId || '')
+    } catch { /* ignore */ }
+  }
+
+  const startCamera = async (deviceId?: string) => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } })
+      camStreamRef.current?.getTracks().forEach(t => t.stop())
+      camStreamRef.current = s; setCamStream(s); setCamOn(true)
+      if (visionConsent && !visionRef.current) {
+        const { VisionTracker } = await import('../media/vision') // lazy: only loaded when visual analysis is enabled
+        const v = new VisionTracker()
+        visionRef.current = v
+        v.onLive = l => setVisionLive(l)
+        v.init().then(() => { visionReady.current = true; if (videoElRef.current) v.start(videoElRef.current, startTime.current) })
+          .catch(e => { setErr(`Visual analysis unavailable: ${(e as Error).message}. Practice continues without it.`); visionRef.current = null; setVisionFailed(true) })
+      }
+    } catch {
+      setCamStream(null); camStreamRef.current = null
+      setErr('Camera unavailable or permission declined. Continuing voice-only; visual feedback is unavailable.')
+    }
+  }
+
+  const onVideo = useCallback((v: HTMLVideoElement | null) => {
+    videoElRef.current = v
+    if (v && visionReady.current && visionRef.current) { visionRef.current.stop(); visionRef.current.start(v, startTime.current) }
+  }, [])
+
+  const toggleCam = () => {
+    const tr = camStreamRef.current?.getVideoTracks()[0]
+    if (!tr) { startCamera(); return }
+    tr.enabled = !tr.enabled; setCamOn(tr.enabled)
+    if (!tr.enabled) visionRef.current?.stop()
+    else if (videoElRef.current && visionReady.current) visionRef.current?.start(videoElRef.current, startTime.current)
+    logEvent('camera', tr.enabled ? 'Camera on' : 'Camera off')
+  }
+
+  const pickMic = async (id: string) => {
+    setMicId(id)
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: id }, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      await rt.current?.replaceMic(s.getAudioTracks()[0])
+      micStream.current?.getTracks().forEach(t => t.stop()); micStream.current = s
+    } catch (e) { setErr(`Could not switch microphone: ${(e as Error).message}`) }
+  }
+
+  const startRecording = () => {
+    try {
+      const ctx = audioCtx.current ?? new AudioContext()
+      audioCtx.current = ctx
+      if (!recDest.current) {
+        recDest.current = ctx.createMediaStreamDestination()
+        if (micStream.current) ctx.createMediaStreamSource(micStream.current).connect(recDest.current)
+        if (patientStream.current) ctx.createMediaStreamSource(patientStream.current).connect(recDest.current)
+      }
+      const tracks = [...(camStreamRef.current?.getVideoTracks() ?? []), ...recDest.current.stream.getAudioTracks()]
+      const rec = new SessionRecorder()
+      rec.start(new MediaStream(tracks))
+      recorderRef.current = rec
+      recStartOffset.current = now()
+      setRecording(true); setRecAsk(false)
+      logEvent('recording', 'Recording started')
+    } catch (e) { setErr(`Recording unavailable in this browser: ${(e as Error).message}`) }
+  }
+
+  const stopRecording = async () => {
+    const rec = recorderRef.current
+    if (!rec) return
+    const blob = await rec.stop()
+    if (blob) recMeta.current = { blob, mime: rec.mime || blob.type, startOffset: recStartOffset.current }
+    setRecording(false)
+    logEvent('recording', 'Recording stopped')
+  }
+
   const finish = useCallback(async () => {
     if (finishing.current) return
     finishing.current = true
+    if (recorderRef.current?.active) await stopRecording()
+    visionRef.current?.stop()
+    const vision = visionConsent && visionReady.current ? visionRef.current!.summary()
+      : { available: false, reason: !camConsent || !camStreamRef.current ? 'Camera not used' : 'Visual analysis not enabled', samples: 0, observations: [] }
     rt.current?.close(); rt.current = null
     micStream.current?.getTracks().forEach(t => t.stop()); micStream.current = null
+    camStreamRef.current?.getTracks().forEach(t => t.stop()); camStreamRef.current = null; setCamStream(null)
     setConn('offline'); setPhase('assessing')
+    const c = comm.current
+    const studentWords = tRef.current.filter(t => t.speaker === 'student').reduce((n, t) => n + t.text.split(/\s+/).filter(Boolean).length, 0)
+    const communication = {
+      student_words: studentWords,
+      student_speaking_seconds: Math.round(c.studentMs / 1000),
+      patient_speaking_seconds: Math.round(c.patientMs / 1000),
+      speaking_pace_wpm: c.studentMs > 15000 ? Math.round(studentWords / (c.studentMs / 60000)) : null,
+      interruptions_of_patient: c.interruptions,
+      student_turns: tRef.current.filter(t => t.speaker === 'student').length,
+      measured: inputModeRef.current === 'voice' ? 'voice timing measured' : 'text mode: timing unavailable',
+    }
+    const med = (a: number[]) => a.length ? Math.round([...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]) : null
+    const metrics = {
+      action_events: lat.current.total,
+      action_event_to_paint_ms_median: med(lat.current.paint),
+      speech_start_to_action_ms_median: med(lat.current.fromSpeechStart),
+      actions_triggered_before_end_of_speech: lat.current.beforeSpeechEnd,
+      mentor_calls: c.mentorCalls, tts_calls: c.ttsCalls,
+      vision_avg_process_ms: 'avg_process_ms' in vision ? vision.avg_process_ms : null,
+      vision_avg_fps: 'avg_fps' in vision ? vision.avg_fps : null,
+    }
+    const events = [...eventsRef.current, ...((vision.observations ?? []).map(o => ({ t: o.t, type: 'vision', label: o.detail })))].sort((a, b) => a.t - b.t)
     const turns = tRef.current.filter(t => t.text.trim())
     if (!turns.some(t => t.speaker === 'student')) {
       setErr('No student turns were recorded, so there is nothing to assess.'); setPhase('live'); finishing.current = false; return
     }
     try {
-      const r = await api.assess(stationId, mode, discipline, turns, (Date.now() - startTime.current) / 1000)
+      const r = await api.assess(stationId, mode, discipline, turns, (Date.now() - startTime.current) / 1000, { communication, vision, events, metrics })
+      if (recMeta.current) await recordings.save({ id: r.id, ...recMeta.current, createdAt: Date.now() }).catch(() => {})
       nav(`/results/${r.id}`)
     } catch (e) {
       setErr(`Assessment failed: ${(e as Error).message}`); setPhase('live'); finishing.current = false
     }
-  }, [stationId, mode, discipline, nav])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stationId, mode, discipline, nav, camConsent, visionConsent])
   finishRef.current = finish
 
   // ---------- Timer ----------
@@ -408,6 +596,15 @@ export default function Room() {
             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
             <span>I agree to use my microphone for this simulation. Audio is streamed to OpenAI for real-time processing; <strong>MediSim does not store raw audio</strong>. Only the text transcript is kept, and you can delete it from your results.</span>
           </label>
+          <div className="mt-3 space-y-2 rounded-xl border border-slate-200 p-3 text-sm">
+            <div className="label !mb-0">Optional: each is separate and can be changed during the session</div>
+            <label className="flex items-start gap-3"><input type="checkbox" checked={camConsent} onChange={e => { setCamConsent(e.target.checked); if (!e.target.checked) setVisionConsent(false) }} className="mt-0.5 h-4 w-4 accent-teal-600" />
+              <span><strong>Camera preview.</strong> Shows your webcam in a small window, like a video consultation. Nothing is sent anywhere.</span></label>
+            <label className={`flex items-start gap-3 ${camConsent ? '' : 'opacity-50'}`}><input type="checkbox" disabled={!camConsent} checked={visionConsent} onChange={e => setVisionConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+              <span><strong>Visual analysis (local).</strong> MediaPipe runs <em>in your browser</em> to note observable behaviour: face in frame, head orientation, nods and shoulder posture. No face recognition, no emotion detection, and it is <strong>never scored</strong>. Only summary numbers are saved with your result. Model files are downloaded from Google once.</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" checked={recConsent} onChange={e => setRecConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+              <span><strong>Record the session.</strong> Your video, your voice and the AI voices are recorded and kept <strong>only in this browser</strong> for self-review. Never uploaded; delete any time.</span></label>
+          </div>
           {aiReady === false && <div className="mt-4"><Notice tone="warn">Live AI is not configured on the server (missing OPENAI_API_KEY). The simulation cannot start; open the sample demonstration from the dashboard instead.</Notice></div>}
           <div className="mt-4"><ErrorBox>{err}</ErrorBox></div>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -427,13 +624,14 @@ export default function Room() {
     <div className="flex h-[calc(100vh-88px)] min-h-[540px] gap-3">
       <div className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-slate-900 shadow-xl">
         <ExamRoom sex={cfg.patient.sex} patientName={`${cfg.patient.name}, ${cfg.patient.age}`} patientMood={mood ? mood[0].toUpperCase() + mood.slice(1).toLowerCase() : undefined}
-          examinerRole={examinerRole} patientSpeaking={patientSpeaking} examinerSpeaking={mentorSpeaking} action={action}
+          examinerRole={examinerRole} patientSpeaking={patientSpeaking} examinerSpeaking={mentorSpeaking} action={actionEv}
           levelRef={el => { roomEl.current = el }}>
 
           {/* top-left status */}
           <div className="absolute left-4 top-4 z-30 max-w-[60%] space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`chip ${mode === 'lab' ? 'bg-teal-600 text-white' : 'bg-navy-900 text-white'}`}>{mode === 'lab' ? 'Lab Practice' : 'Exam Simulation'}</span>
+              {recording && <span className="chip bg-rose-600 text-white"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Recording</span>}
               {viva && <span className="chip bg-amber-500 text-white">Viva · up to {vivaLimit} questions</span>}
               <ConnBadge conn={inputMode === 'text' ? 'text' : conn} />
               {inputMode === 'voice' && conn === 'connected' && (
@@ -450,6 +648,20 @@ export default function Room() {
             {mode === 'exam' ? fmtTime(remaining) : fmtTime(elapsed)}
             <div className="text-[10px] font-semibold uppercase tracking-wide opacity-70">{mode === 'exam' ? 'remaining' : 'elapsed'}</div>
           </div>
+
+          {/* student webcam (picture-in-picture) */}
+          {camConsent && (
+            <StudentCam stream={camStream} recording={recording} visionOn={visionConsent && !visionFailed} live={visionLive} onVideo={onVideo}
+              cams={cams} mics={mics} camId={camId} micId={micId}
+              onPickCam={id => { setCamId(id); startCamera(id) }} onPickMic={pickMic} />
+          )}
+          {recAsk && (
+            <div className="absolute bottom-24 left-1/2 z-50 w-[min(440px,90%)] -translate-x-1/2 rounded-2xl bg-white p-4 text-sm shadow-2xl">
+              <div className="font-semibold">Record this session?</div>
+              <p className="mt-1 text-slate-600">Records your webcam video, your microphone and the AI voices. The recording is stored <strong>only in this browser</strong> and is never uploaded. You can play, download or delete it on the results page.</p>
+              <div className="mt-3 flex gap-2"><button className="btn btn-primary" onClick={() => { setRecConsent(true); startRecording() }}>I consent, start recording</button><button className="btn btn-ghost" onClick={() => setRecAsk(false)}>Cancel</button></div>
+            </div>
+          )}
 
           {/* errors */}
           <div className="absolute left-1/2 top-20 z-40 w-[min(640px,90%)] -translate-x-1/2 space-y-2">
@@ -485,6 +697,10 @@ export default function Room() {
                 {micOn ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
               </button>
             )}
+            {camConsent && <button className={`${ctrl} ${!camOn || !camStream ? '!bg-rose-600' : ''}`} onClick={toggleCam} title={camOn && camStream ? 'Turn camera off' : 'Turn camera on'} aria-label="Toggle camera">{camOn && camStream ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}</button>}
+            <button className={`${ctrl} ${recording ? '!bg-rose-600' : ''}`} onClick={() => (recording ? stopRecording() : recConsent ? startRecording() : setRecAsk(true))} title={recording ? 'Stop recording' : 'Start recording'} aria-label={recording ? 'Stop recording' : 'Start recording'}>
+              <span className={`block h-4 w-4 ${recording ? 'rounded-sm bg-white' : 'rounded-full bg-rose-500 ring-2 ring-white'}`} />
+            </button>
             <button className={ctrl} onClick={() => setQuickType(v => !v)} title="Type instead" aria-label="Type instead"><Keyboard className="h-5 w-5" /></button>
             <button className={ctrl} onClick={toggleVoice} title={mentorVoice ? 'Examiner voice on' : 'Examiner voice off'} aria-label="Toggle examiner voice">{mentorVoice ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</button>
             {mode === 'lab' && !viva && <button className={ctrl} onClick={() => runMentor('hint', false)} disabled={mentorThinking} title="Ask for a hint" aria-label="Ask for a hint"><Lightbulb className="h-5 w-5" /></button>}

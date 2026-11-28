@@ -67,6 +67,14 @@ ASSETS = {
     "hand_positioning": ("1024x1024", "transparent",
                          "Right hand open with palm up, gesturing gently upward as if inviting a patient to sit up at 45 degrees. "
                          + HAND),
+    "hand_gloves": ("1024x1024", "transparent", "Hands pulling on a pair of blue nitrile examination gloves, one glove half on. " + HAND),
+    "hand_oxygen_saturation": ("1024x1024", "transparent",
+                               "Right hand reaching forward holding a small white fingertip pulse oximeter clip, display glowing. " + HAND),
+    "hand_temperature": ("1024x1024", "transparent",
+                         "Right hand reaching forward holding a white digital ear (tympanic) thermometer. " + HAND),
+    "hand_chest_expansion": ("1024x1024", "transparent",
+                             "Both hands reaching forward, palms flat with fingers spread wide, thumbs extended and almost touching "
+                             "in the midline, as when assessing chest expansion on a patient's lower ribcage. " + HAND),
 }
 
 

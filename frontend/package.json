@@ -8,9 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "build:preview": "tsc -b && vite build --config vite.preview.config.ts"
+    "build:preview": "tsc -b && vite build --config vite.preview.config.ts",
+    "postinstall": "node -e \"require('fs').cpSync('node_modules/@mediapipe/tasks-vision/wasm','public/mediapipe/wasm',{recursive:true})\""
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.83.0",
     "react": "^19.3.1",

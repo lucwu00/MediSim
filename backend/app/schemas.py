@@ -87,7 +87,8 @@ class CriterionUpdate(BaseModel):
     status: Literal["met", "partial"]
 
 
-VisualAction = Literal["none", "hand_hygiene", "inspection", "palpation", "percussion", "auscultation", "pulse", "blood_pressure", "positioning"]
+VisualAction = Literal["none", "hand_hygiene", "gloves", "inspection", "palpation", "chest_expansion", "percussion", "auscultation", "pulse",
+                       "capillary_refill", "blood_pressure", "respiratory_rate", "temperature", "oxygen_saturation", "abdominal_palpation", "positioning"]
 
 
 class MentorDecision(BaseModel):
@@ -142,6 +143,11 @@ class AssessRequest(BaseModel):
     discipline: Literal["medicine", "nursing"] = "medicine"
     transcript: List[TranscriptTurn]
     duration_seconds: Optional[float] = None
+    # Supplementary, browser-computed and never scored: communication timing, computer-vision observations, event timeline.
+    communication: Optional[dict] = None
+    vision: Optional[dict] = None
+    events: Optional[List[dict]] = None
+    metrics: Optional[dict] = None
 
 
 class PatientTextRequest(BaseModel):

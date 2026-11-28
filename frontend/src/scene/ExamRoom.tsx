@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { IllustratedExaminer, IllustratedHands, IllustratedPatient, IllustratedRoom } from './Illustrated'
-import { ACTION_LABEL, type VisualAction } from './types'
+import { ACTION_LABEL, ART_ALIAS, type ActionEvent, type VisualAction } from './types'
 
 /** Returns the URL of /scene/<name>.png if it exists, otherwise null (illustrated fallback). */
 function useAsset(name: string): string | null | undefined {
@@ -23,8 +23,7 @@ export function useSceneAssets(sex: 'male' | 'female') {
   return { room, patient, examiner, photo, ready: room !== undefined && patient !== undefined && examiner !== undefined }
 }
 
-const HAND_POS: Record<VisualAction, { left: string; height: string }> = {
-  none: { left: '40%', height: '50%' },
+const HAND_POS: Partial<Record<VisualAction, { left: string; height: string }>> = {
   hand_hygiene: { left: '50%', height: '46%' },
   inspection: { left: '38%', height: '52%' },
   palpation: { left: '34%', height: '50%' },
@@ -35,17 +34,21 @@ const HAND_POS: Record<VisualAction, { left: string; height: string }> = {
   positioning: { left: '38%', height: '46%' },
 }
 
-function Hands({ action }: { action: VisualAction }) {
-  const photo = useAsset(action === 'none' ? 'hand_none' : `hand_${action}`)
-  const pos = HAND_POS[action]
+function Hands({ event }: { event: ActionEvent | null }) {
+  const action: VisualAction = event?.action ?? 'none'
+  const art = ART_ALIAS[action]
+  const own = useAsset(`hand_${action}`)
+  const alias = useAsset(`hand_${art}`)
+  const photo = own || alias
+  const pos = HAND_POS[art] ?? { left: '40%', height: '50%' }
   const shown = action !== 'none'
   return (
-    <div className={`pointer-events-none absolute bottom-0 z-20 aspect-[10/7] -translate-x-1/2 transition-all duration-500 ease-out ${shown ? 'translate-y-0 opacity-100' : 'translate-y-[40%] opacity-0'}`}
+    <div className={`pointer-events-none absolute bottom-0 z-20 aspect-[10/7] -translate-x-1/2 transition-all duration-300 ease-out ${shown ? 'translate-y-0 opacity-100' : 'translate-y-[40%] opacity-0'}`}
       style={{ left: pos.left, height: pos.height }}>
-      {shown && (photo ? <img src={photo} alt="" className="h-full w-full object-contain object-bottom drop-shadow-2xl" /> : <IllustratedHands action={action} />)}
-      {shown && (
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-          {ACTION_LABEL[action]} · visual cue only, not scored
+      {shown && (photo ? <img src={photo} alt="" className="h-full w-full object-contain object-bottom drop-shadow-2xl" /> : <IllustratedHands action={art} />)}
+      {shown && event && (
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+          {ACTION_LABEL[action]}{event.location ? ` · ${event.location}` : ''}{event.instrument ? ` · ${event.instrument}` : ''} · visual cue only, not scored
         </span>
       )}
     </div>
@@ -67,7 +70,7 @@ function NameTag({ name, role, speaking, tone, mood }: { name: string; role: str
 
 export function ExamRoom(props: {
   sex: 'male' | 'female'; patientName: string; patientMood?: string; examinerRole: string
-  patientSpeaking: boolean; examinerSpeaking: boolean; action: VisualAction; children?: ReactNode
+  patientSpeaking: boolean; examinerSpeaking: boolean; action: ActionEvent | null; children?: ReactNode
   levelRef?: (el: HTMLDivElement | null) => void
 }) {
   const a = useSceneAssets(props.sex)
@@ -94,7 +97,7 @@ export function ExamRoom(props: {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
-      <Hands action={props.action} />
+      <Hands event={props.action} />
       {a.ready && (
         <span className="absolute left-4 top-[84px] z-30 max-w-[45%] rounded-md bg-black/45 px-2 py-1 text-[10px] text-white/85 backdrop-blur">
           {a.photo ? 'AI-generated photorealistic stills with speaking animation · not live video'

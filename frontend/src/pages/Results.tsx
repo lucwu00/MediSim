@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertOctagon, ChevronDown, Info, MessageSquareQuote, RotateCcw, Trash2 } from 'lucide-react'
 import { api, type Result, type ResultRow } from '../api'
 import { ErrorBox, Notice, PageHeader, SourceBadge, Spinner, StatusChip, fmtTime } from '../components/ui'
+import { MultimodalPanel, SessionReview } from '../components/SessionReview'
+import { recordings } from '../media/recording'
 
 export default function Results() {
   const { id = '' } = useParams()
@@ -10,6 +12,15 @@ export default function Results() {
   const [r, setR] = useState<Result | null>(null)
   const [err, setErr] = useState('')
   const [showTranscript, setShowTranscript] = useState(false)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const recOffset = useRef(0)
+  useEffect(() => { recordings.get(id).then(x => { recOffset.current = x?.startOffset ?? 0 }) }, [id])
+  const seek = (t: number) => {
+    const v = videoRef.current
+    if (!v) return
+    v.currentTime = Math.max(0, t - recOffset.current); v.play().catch(() => {})
+    v.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   useEffect(() => { api.result(id).then(setR).catch(e => setErr(e.message)) }, [id])
 
   const sections = useMemo(() => {
@@ -88,6 +99,9 @@ export default function Results() {
         </section>
       </div>
 
+      {!r.is_sample && <SessionReview r={r} videoRef={videoRef} seek={seek} />}
+      <MultimodalPanel r={r} />
+
       <section className="card p-5">
         <h2 className="mb-4 font-bold">Criterion-by-criterion breakdown</h2>
         <div className="space-y-5">
@@ -100,9 +114,15 @@ export default function Results() {
                     <div className="sm:col-span-6">
                       <div className="text-sm font-medium text-navy-900">{c.description}{c.critical && <span className="chip ml-2 bg-rose-50 text-rose-700 ring-1 ring-rose-200">Critical</span>}</div>
                       <div className="mt-1 text-xs text-slate-500">{c.feedback}</div>
-                      {c.evidence.map(ev => (
-                        <div key={ev.turn} className="mt-1.5 flex items-start gap-1.5 text-xs italic text-slate-600"><MessageSquareQuote className="mt-px h-3.5 w-3.5 shrink-0 text-teal-600" />“{ev.text}” <span className="not-italic text-slate-400">(turn {ev.turn})</span></div>
-                      ))}
+                      {c.evidence.map(ev => {
+                        const t = r.transcript[ev.turn]?.t
+                        return (
+                          <button key={ev.turn} onClick={() => t != null && seek(t)} disabled={t == null} className="mt-1.5 flex items-start gap-1.5 text-left text-xs italic text-slate-600 enabled:hover:text-teal-700">
+                            <MessageSquareQuote className="mt-px h-3.5 w-3.5 shrink-0 text-teal-600" />“{ev.text}” <span className="not-italic text-slate-400">({t != null ? `▶ ${fmtTime(t)}` : `turn ${ev.turn}`})</span>
+                          </button>
+                        )
+                      })}
+                      {c.source_ref && <div className="mt-1 text-[11px] text-slate-400">Source: “{c.source_ref}”</div>}
                     </div>
                     <div className="flex items-center gap-2 sm:col-span-3"><StatusChip status={c.status} /><SourceBadge source={c.source} /></div>
                     <div className="text-sm font-semibold sm:col-span-3 sm:text-right">{c.awarded ?? '–'} / {c.max ?? '–'}</div>

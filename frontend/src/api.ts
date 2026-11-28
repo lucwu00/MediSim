@@ -32,6 +32,8 @@ export interface Result {
   discipline: Discipline; duration_seconds: number | null; score: Score; criteria: ResultRow[]
   incorrect_procedures: string[]; communication_feedback: string; clinical_reasoning_feedback: string
   improvements: string[]; next_session: string; transcript: Turn[]; external_verification: string
+  multimodal?: { communication?: Record<string, unknown> | null; vision?: Record<string, unknown> & { available?: boolean; reason?: string } | null; metrics?: Record<string, unknown> | null }
+  events?: { t: number; type: string; label: string }[]
 }
 export interface ResultSummary { id: string; station_id: string; station_title: string; mode: Mode; created_at: number; score: Score; is_sample: boolean }
 export interface Health { ok: boolean; openai_configured: boolean; realtime_model: string; text_model: string; mentor_voice_provider: string; viva_questions?: number }
@@ -78,8 +80,8 @@ export const api = {
     if (!r.ok) throw new Error('TTS failed')
     return r.blob()
   },
-  assess: (station_id: string, mode: Mode, discipline: Discipline, transcript: Turn[], duration_seconds: number) =>
-    req<Result>('/api/assess', json({ station_id, mode, discipline, transcript: clean(transcript), duration_seconds })),
+  assess: (station_id: string, mode: Mode, discipline: Discipline, transcript: Turn[], duration_seconds: number, extra: Record<string, unknown> = {}) =>
+    req<Result>('/api/assess', json({ station_id, mode, discipline, transcript: clean(transcript), duration_seconds, ...extra })),
   sample: () => req<Result>('/api/demo/sample-result', { method: 'POST' }),
   results: () => req<ResultSummary[]>('/api/results'),
   result: (id: string) => req<Result>(`/api/results/${id}`),

@@ -15,6 +15,7 @@ export class RealtimeClient {
   private dc: RTCDataChannel | null = null
   private audioEl: HTMLAudioElement
   private micTrack: MediaStreamTrack | null = null
+  private sender: RTCRtpSender | null = null
   private handlers: RealtimeHandlers
 
   constructor(handlers: RealtimeHandlers) {
@@ -29,7 +30,7 @@ export class RealtimeClient {
     pc.ontrack = e => { this.audioEl.srcObject = e.streams[0]; this.handlers.onRemoteStream?.(e.streams[0]) }
     pc.onconnectionstatechange = () => this.handlers.onState(pc.connectionState)
     this.micTrack = mic.getAudioTracks()[0]
-    pc.addTrack(this.micTrack, mic)
+    this.sender = pc.addTrack(this.micTrack, mic)
 
     const dc = pc.createDataChannel('oai-events')
     this.dc = dc
@@ -67,6 +68,14 @@ export class RealtimeClient {
 
   /** Ask the patient to speak now. */
   requestPatientResponse() { this.send({ type: 'response.create' }) }
+
+  /** Switch microphone without reconnecting. */
+  async replaceMic(track: MediaStreamTrack) {
+    const enabled = this.micTrack?.enabled ?? true
+    track.enabled = enabled
+    await this.sender?.replaceTrack(track)
+    this.micTrack = track
+  }
 
   setMicEnabled(on: boolean) { if (this.micTrack) this.micTrack.enabled = on }
   setPatientMuted(m: boolean) { this.audioEl.muted = m }
