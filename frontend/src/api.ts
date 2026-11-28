@@ -34,8 +34,13 @@ export interface Result {
   improvements: string[]; next_session: string; transcript: Turn[]; external_verification: string
 }
 export interface ResultSummary { id: string; station_id: string; station_title: string; mode: Mode; created_at: number; score: Score; is_sample: boolean }
-export interface Health { ok: boolean; openai_configured: boolean; realtime_model: string; text_model: string; mentor_voice_provider: string }
-export interface MentorReply { speak: boolean; message: string; findings: { id: string; category: string; text: string }[]; spoken_text: string; criteria_updates: { criterion_id: string; status: 'met' | 'partial' }[] }
+export interface Health { ok: boolean; openai_configured: boolean; realtime_model: string; text_model: string; mentor_voice_provider: string; viva_questions?: number }
+export interface MentorReply {
+  speak: boolean; message: string; findings: { id: string; category: string; text: string }[]; spoken_text: string
+  criteria_updates: { criterion_id: string; status: 'met' | 'partial' }[]
+  patient_should_respond: boolean; speech_unclear: boolean; visual_action: import('./scene/types').VisualAction; station_complete: boolean
+}
+export type MentorRequest = 'start' | 'turn' | 'hint' | 'viva'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response
@@ -66,8 +71,8 @@ export const api = {
   },
   realtimeSession: (station_id: string, mode: Mode) => req<{ client_secret: string; model: string; voice: string }>('/api/realtime/session', json({ station_id, mode })),
   patientReply: (station_id: string, transcript: Turn[]) => req<{ text: string }>('/api/patient/reply', json({ station_id, transcript: clean(transcript) })),
-  mentor: (station_id: string, mode: Mode, transcript: Turn[], progress: Record<string, string>, revealed: string[], request: 'turn' | 'hint' | 'end') =>
-    req<MentorReply>('/api/mentor', json({ station_id, mode, transcript: clean(transcript), progress, revealed_finding_ids: revealed, request })),
+  mentor: (station_id: string, mode: Mode, transcript: Turn[], progress: Record<string, string>, revealed: string[], request: MentorRequest, extra: { viva_questions_asked?: number; minutes?: number } = {}) =>
+    req<MentorReply>('/api/mentor', json({ station_id, mode, transcript: clean(transcript), progress, revealed_finding_ids: revealed, request, ...extra })),
   tts: async (text: string): Promise<Blob> => {
     const r = await fetch('/api/tts', json({ text }))
     if (!r.ok) throw new Error('TTS failed')

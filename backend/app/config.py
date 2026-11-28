@@ -15,10 +15,14 @@ OPENAI_API_KEY = _env("OPENAI_API_KEY")
 # Realtime speech-to-speech model used for the AI patient (WebRTC).
 REALTIME_MODEL = _env("OPENAI_REALTIME_MODEL", "gpt-realtime-2")
 # Model used to transcribe the student's speech inside the realtime session.
-TRANSCRIBE_MODEL = _env("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe")
+TRANSCRIBE_MODEL = _env("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-transcribe")
 # Text models: extraction / assessment (quality) and mentor turns (speed).
 TEXT_MODEL = _env("OPENAI_TEXT_MODEL", "gpt-5.4")
 FAST_TEXT_MODEL = _env("OPENAI_FAST_TEXT_MODEL", "gpt-5.4-mini")
+MENTOR_REASONING_EFFORT = _env("OPENAI_MENTOR_REASONING_EFFORT", "low")
+# Photorealistic scene assets (generated once with scripts/generate_scene_assets.py)
+IMAGE_MODEL = _env("OPENAI_IMAGE_MODEL", "gpt-image-1.5")
+VIVA_QUESTIONS = int(_env("VIVA_QUESTIONS", "3"))
 # Mentor / examiner voice (OpenAI TTS by default).
 TTS_MODEL = _env("OPENAI_TTS_MODEL", "gpt-4o-mini-tts")
 MENTOR_VOICE = _env("OPENAI_MENTOR_VOICE", "coral")

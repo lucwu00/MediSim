@@ -7,6 +7,7 @@ export type RTEvent = { type: string; [k: string]: unknown }
 export interface RealtimeHandlers {
   onEvent: (e: RTEvent) => void
   onState: (s: RTCPeerConnectionState | 'datachannel-open') => void
+  onRemoteStream?: (s: MediaStream) => void
 }
 
 export class RealtimeClient {
@@ -25,7 +26,7 @@ export class RealtimeClient {
   async connect(ephemeralKey: string, mic: MediaStream) {
     const pc = new RTCPeerConnection()
     this.pc = pc
-    pc.ontrack = e => { this.audioEl.srcObject = e.streams[0] }
+    pc.ontrack = e => { this.audioEl.srcObject = e.streams[0]; this.handlers.onRemoteStream?.(e.streams[0]) }
     pc.onconnectionstatechange = () => this.handlers.onState(pc.connectionState)
     this.micTrack = mic.getAudioTracks()[0]
     pc.addTrack(this.micTrack, mic)
@@ -59,10 +60,13 @@ export class RealtimeClient {
     this.send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } })
   }
 
-  sendUserText(text: string) {
+  /** Add typed student text to the conversation (the turn-taking controller decides whether the patient replies). */
+  addUserText(text: string) {
     this.send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } })
-    this.send({ type: 'response.create' })
   }
+
+  /** Ask the patient to speak now. */
+  requestPatientResponse() { this.send({ type: 'response.create' }) }
 
   setMicEnabled(on: boolean) { if (this.micTrack) this.micTrack.enabled = on }
   setPatientMuted(m: boolean) { this.audioEl.muted = m }

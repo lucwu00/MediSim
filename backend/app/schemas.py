@@ -87,11 +87,19 @@ class CriterionUpdate(BaseModel):
     status: Literal["met", "partial"]
 
 
+VisualAction = Literal["none", "hand_hygiene", "inspection", "palpation", "percussion", "auscultation", "pulse", "blood_pressure", "positioning"]
+
+
 class MentorDecision(BaseModel):
+    patient_should_respond: bool = Field(
+        description="True if the student's latest words are addressed to the patient (greeting, questions, consent, instructions such as 'take a deep breath') and need a spoken patient reply. False if addressed only to the examiner/mentor.")
+    speech_unclear: bool = Field(description="True if the latest student turn looks garbled or mis-transcribed so its meaning cannot be determined")
     should_speak: bool
     message: str = Field(description="What the mentor/examiner says aloud. Empty if should_speak is false.")
     reveal_finding_ids: List[str]
     criteria_updates: List[CriterionUpdate]
+    visual_action: VisualAction = Field(description="Physical examination action the student just described performing, for a visual cue only")
+    station_complete: bool = Field(description="True only when closing the station after the viva is finished")
 
 
 class TranscriptTurn(BaseModel):
@@ -106,7 +114,9 @@ class MentorRequest(BaseModel):
     transcript: List[TranscriptTurn]
     progress: dict = {}
     revealed_finding_ids: List[str] = []
-    request: Literal["turn", "hint", "end"] = "turn"
+    request: Literal["start", "turn", "hint", "viva"] = "turn"
+    viva_questions_asked: int = 0
+    minutes: Optional[int] = None
 
 
 # ---------- Assessment ----------

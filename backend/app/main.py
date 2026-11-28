@@ -55,6 +55,7 @@ def health():
         "text_model": config.TEXT_MODEL,
         "mentor_voice_provider": "elevenlabs" if (config.ELEVENLABS_API_KEY and config.ELEVENLABS_VOICE_ID) else "openai",
         "external_verification": "not_implemented",
+        "viva_questions": config.VIVA_QUESTIONS,
     }
 
 
@@ -126,8 +127,12 @@ async def realtime_session(req: RealtimeRequest):
                 "instructions": prompts.patient_instructions(cfg, req.mode),
                 "audio": {
                     "input": {
-                        "transcription": {"model": config.TRANSCRIBE_MODEL, "language": "en"},
-                        "turn_detection": {"type": "semantic_vad", "eagerness": "low"},
+                        "transcription": {"model": config.TRANSCRIBE_MODEL, "language": "en",
+                                          "prompt": prompts.transcription_prompt(cfg)},
+                        # Responses are triggered by MediSim's turn-taking controller, not automatically,
+                        # so the patient only answers words addressed to them and never talks over the examiner.
+                        "turn_detection": {"type": "semantic_vad", "eagerness": "low",
+                                           "create_response": False, "interrupt_response": True},
                         "noise_reduction": {"type": "near_field"},
                     },
                     "output": {"voice": voice},
@@ -158,15 +163,34 @@ async def patient_text_reply(req: PatientTextRequest):
 async def mentor(req: MentorRequest):
     _require_key()
     cfg = _station_or_404(req.station_id)["config"]
+    turns = req.transcript[-60:]
+    since = 0
+    for t in reversed(turns):
+        if t.speaker == "mentor":
+            break
+        if t.speaker == "student":
+            since += 1
+    sections: dict[str, list[str]] = {}
+    for c in cfg["rubric"]["criteria"]:
+        sections.setdefault(c["section"], []).append(req.progress.get(c["id"], "not yet"))
+    stage_lines = "\n".join(f"- {sec}: {sum(v != 'not yet' for v in vs)}/{len(vs)} criteria in progress" for sec, vs in sections.items())
+    request_note = {
+        "start": f"The station is starting now (time allowed: {req.minutes or cfg['time_limit_minutes']} minutes). Speak first.",
+        "turn": "Decide your response to the latest student turn.",
+        "hint": "The student pressed the hint button.",
+        "viva": f"VIVA phase. Viva questions asked so far: {req.viva_questions_asked} of {config.VIVA_QUESTIONS}.",
+    }[req.request]
     user = (
-        f"Request: {req.request}\n"
+        f"Request: {req.request}. {request_note}\n"
+        f"Student turns since you last spoke: {since}\n"
         f"Already revealed finding ids: {req.revealed_finding_ids or 'none'}\n"
-        f"Criteria already in progress: {json.dumps(req.progress) if req.progress else 'none'}\n"
-        f"<transcript>\n{_numbered(req.transcript[-40:])}\n</transcript>\n"
-        "Decide your response to the latest student turn."
+        f"Stage progress:\n{stage_lines}\n"
+        f"Criteria in progress: {json.dumps(req.progress) if req.progress else 'none'}\n"
+        f"<transcript>\n{_numbered(turns)}\n</transcript>"
     )
     try:
-        d: MentorDecision = await parse(config.FAST_TEXT_MODEL, prompts.mentor_system(cfg, req.mode), user, MentorDecision, effort="low")
+        d: MentorDecision = await parse(config.FAST_TEXT_MODEL, prompts.mentor_system(cfg, req.mode), user, MentorDecision,
+                                        effort=config.MENTOR_REASONING_EFFORT)
     except Exception as e:
         _ai_error(e, "Mentor")
     by_id = {f["id"]: f for f in cfg["findings"]}
@@ -176,7 +200,17 @@ async def mentor(req: MentorRequest):
     updates = [u.model_dump() for u in d.criteria_updates if u.criterion_id in valid_c]
     message = d.message.strip() if d.should_speak else ""
     spoken = " ".join([message] + [f["text"] for f in findings]).strip()
-    return {"speak": bool(spoken), "message": message, "findings": findings, "spoken_text": spoken, "criteria_updates": updates}
+    if d.speech_unclear:
+        findings, updates, spoken = [], [], message  # never award or reveal on unclear speech
+    station_complete = d.station_complete or (req.request == "viva" and req.viva_questions_asked > config.VIVA_QUESTIONS)
+    return {
+        "speak": bool(spoken), "message": message, "findings": findings, "spoken_text": spoken,
+        "criteria_updates": updates,
+        "patient_should_respond": d.patient_should_respond and req.request in ("turn", "hint"),
+        "speech_unclear": d.speech_unclear,
+        "visual_action": d.visual_action,
+        "station_complete": station_complete,
+    }
 
 
 @app.post("/api/tts")

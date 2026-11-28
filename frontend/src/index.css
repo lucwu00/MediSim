@@ -31,3 +31,20 @@ body { min-height: 100vh; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up 0.35s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .speaking, .eq span, .fade-up { animation: none !important; } }
+
+/* ---------- Immersive exam room ---------- */
+.exam-room { --pl: 0; --el: 0; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-0.4%) scaleY(1.006); } }
+.char { transform-origin: 50% 100%; animation: breathe 4.8s ease-in-out infinite; transition: filter .25s; }
+.char-e { animation-duration: 6.2s; animation-delay: -1.5s; }
+.char-p.is-speaking > img, .char-p.is-speaking > svg { transform: translateY(calc(var(--pl) * -0.8%)) rotate(calc(var(--pl) * 0.6deg)); transform-origin: 50% 100%; transition: transform 60ms linear; }
+.char-e.is-speaking > img, .char-e.is-speaking > svg { transform: translateY(calc(var(--el) * -0.8%)) rotate(calc(var(--el) * -0.5deg)); transform-origin: 50% 100%; transition: transform 60ms linear; }
+.char-p.is-speaking { filter: drop-shadow(0 0 18px rgba(56,189,248,.45)); }
+.char-e.is-speaking { filter: drop-shadow(0 0 18px rgba(45,212,191,.45)); }
+.mouth-p, .mouth-e { transform-box: fill-box; transform: scaleY(0.35); transition: transform 60ms linear; }
+.char-p.is-speaking .mouth-p { transform: scaleY(calc(0.35 + var(--pl) * 2.2)); }
+.char-e.is-speaking .mouth-e { transform: scaleY(calc(0.35 + var(--el) * 2.2)); }
+@keyframes sparkle { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: .95; transform: translateY(-6px); } }
+.sparkle { animation: sparkle 1.2s ease-in-out infinite; }
+.sparkle:nth-child(odd) { animation-delay: .4s; }
+@media (prefers-reduced-motion: reduce) { .char, .sparkle { animation: none !important; } }
